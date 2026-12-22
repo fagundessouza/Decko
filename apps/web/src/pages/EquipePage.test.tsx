@@ -27,6 +27,7 @@ vi.mock("../lib/api", () => ({
     definirPin: vi.fn(),
     removerPin: vi.fn(),
     definirCracha: vi.fn(),
+    redefinirSenha: vi.fn(),
   },
 }));
 
@@ -219,5 +220,50 @@ describe("EquipePage", () => {
     expect(await screen.findByText("Vende no balcão e abre o próprio caixa.")).toBeTruthy();
     expect(screen.getByText("2 permissões")).toBeTruthy();
     expect(screen.getByText("3 permissões")).toBeTruthy();
+  });
+
+  /* Devolver o acesso de quem esqueceu a senha.
+   *
+   * Até 22/12/2026 esquecer a senha era definitivo: não havia rota, e a única saída era
+   * criar uma segunda conta — o que parte a trilha de auditoria em duas identidades.
+   * ADR 0027. */
+
+  it("redefine a senha de quem esqueceu e diz que a pessoa troca ao entrar", async () => {
+    const usuario = abrir();
+    vi.mocked(equipe.redefinirSenha).mockResolvedValue({ sessoes_encerradas: 0 });
+
+    await usuario.click(await screen.findByRole("button", { name: "Redefinir senha" }));
+    await usuario.type(await screen.findByLabelText("Senha nova"), "senha-de-teste-456");
+    await usuario.click(screen.getByRole("button", { name: "Redefinir" }));
+
+    await waitFor(() =>
+      expect(equipe.redefinirSenha).toHaveBeenCalledWith("u-1", "senha-de-teste-456"),
+    );
+    // Quem redefiniu precisa saber que aquela senha dura uma entrada só.
+    expect(await screen.findByText(/troca ao entrar/i)).toBeTruthy();
+  });
+
+  it("avisa quantas sessões caíram, porque é assim que se descobre que havia alguém dentro", async () => {
+    const usuario = abrir();
+    vi.mocked(equipe.redefinirSenha).mockResolvedValue({ sessoes_encerradas: 2 });
+
+    await usuario.click(await screen.findByRole("button", { name: "Redefinir senha" }));
+    await usuario.type(await screen.findByLabelText("Senha nova"), "senha-de-teste-456");
+    await usuario.click(screen.getByRole("button", { name: "Redefinir" }));
+
+    expect(await screen.findByText(/2 sessões abertas foram encerradas/i)).toBeTruthy();
+  });
+
+  it("mostra o motivo quando a API recusa a senha", async () => {
+    const usuario = abrir();
+    vi.mocked(equipe.redefinirSenha).mockRejectedValue(
+      new Error("Esta senha já apareceu em vazamento."),
+    );
+
+    await usuario.click(await screen.findByRole("button", { name: "Redefinir senha" }));
+    await usuario.type(await screen.findByLabelText("Senha nova"), "123456");
+    await usuario.click(screen.getByRole("button", { name: "Redefinir" }));
+
+    expect(await screen.findByText("Esta senha já apareceu em vazamento.")).toBeTruthy();
   });
 });

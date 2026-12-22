@@ -54,6 +54,10 @@ export function EquipePage({ onBack, meuId }: Props) {
   const [emitindoCracha, setEmitindoCracha] = useState<Membro | null>(null);
   const [codigoCracha, setCodigoCracha] = useState("");
 
+  const [redefinindo, setRedefinindo] = useState<Membro | null>(null);
+  const [senhaNova, setSenhaNova] = useState("");
+  const [aviso, setAviso] = useState<string | null>(null);
+
   async function carregar() {
     setErro(null);
     try {
@@ -114,6 +118,33 @@ export function EquipePage({ onBack, meuId }: Props) {
 
   const descricaoDoPapel = (id: string) => papeis.find((p) => p.id === id)?.description ?? "";
 
+  async function aplicarRedefinicao() {
+    const alvo = redefinindo;
+    if (!alvo) return;
+    setErro(null);
+    setAviso(null);
+    setBusy(true);
+    try {
+      const { sessoes_encerradas } = await equipe.redefinirSenha(alvo.id, senhaNova);
+      setRedefinindo(null);
+      setSenhaNova("");
+      // Dizer quantas sessões caíram não é detalhe: é como quem redefiniu descobre que
+      // havia alguém dentro daquela conta.
+      const sessoes =
+        sessoes_encerradas === 0
+          ? "Não havia sessão aberta."
+          : sessoes_encerradas === 1
+            ? "Uma sessão aberta foi encerrada."
+            : `${sessoes_encerradas} sessões abertas foram encerradas.`;
+      setAviso(`Senha de ${alvo.full_name} redefinida. Ela troca ao entrar. ${sessoes}`);
+      await carregar();
+    } catch (cause) {
+      setErro(motivoDoErro(cause, "Não foi possível redefinir a senha."));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function aplicarCracha() {
     const alvo = emitindoCracha;
     setEmitindoCracha(null);
@@ -135,6 +166,12 @@ export function EquipePage({ onBack, meuId }: Props) {
       {erro && (
         <div className="mb-6">
           <Alert tone="danger">{erro}</Alert>
+        </div>
+      )}
+
+      {aviso && (
+        <div className="mb-6">
+          <Alert tone="success">{aviso}</Alert>
         </div>
       )}
 
@@ -230,6 +267,17 @@ export function EquipePage({ onBack, meuId }: Props) {
                         Tirar PIN
                       </Button>
                     )}
+                    <Button
+                      variant="secondary"
+                      inline
+                      disabled={busy}
+                      onClick={() => {
+                        setSenhaNova("");
+                        setRedefinindo(membro);
+                      }}
+                    >
+                      Redefinir senha
+                    </Button>
                     <Button
                       variant="secondary"
                       inline
@@ -360,6 +408,31 @@ export function EquipePage({ onBack, meuId }: Props) {
           value={codigoCracha}
           onChange={(event) => setCodigoCracha(event.target.value)}
           hint="Passe o cartão no leitor para preencher. Não é segredo: sozinho não entra."
+        />
+      </Modal>
+
+      <Modal
+        open={redefinindo !== null}
+        title={`Redefinir a senha de ${redefinindo?.full_name ?? ""}`}
+        description="Para quem esqueceu. Ela entra com esta senha uma vez e troca na hora."
+        onClose={() => setRedefinindo(null)}
+        footer={
+          <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
+            <Button variant="secondary" inline onClick={() => setRedefinindo(null)}>
+              Cancelar
+            </Button>
+            <Button inline disabled={busy} onClick={() => void aplicarRedefinicao()}>
+              Redefinir
+            </Button>
+          </div>
+        }
+      >
+        <TextField
+          label="Senha nova"
+          type="password"
+          value={senhaNova}
+          onChange={(event) => setSenhaNova(event.target.value)}
+          hint="As sessões abertas desta pessoa serão encerradas."
         />
       </Modal>
 

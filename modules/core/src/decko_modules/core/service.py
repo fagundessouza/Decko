@@ -418,6 +418,45 @@ async def trocar_senha(
     return user
 
 
+async def encerrar_sessoes(session: AsyncSession, *, user_id: uuid.UUID) -> int:
+    """Revoga todos os refresh tokens vivos da pessoa. Devolve quantos caíram.
+
+    Separada de quem chama porque o motivo de encerrar varia — hoje é a redefinição de
+    senha, amanhã pode ser o desligamento de alguém — e o que precisa acontecer é o mesmo.
+    """
+    agora = datetime.now(UTC)
+    resultado = await session.execute(
+        update(RefreshToken)
+        .where(RefreshToken.user_id == user_id, RefreshToken.revoked_at.is_(None))
+        .values(revoked_at=agora)
+    )
+    await session.flush()
+    return resultado.rowcount or 0
+
+
+async def redefinir_senha(
+    session: AsyncSession, *, user: User, nova_senha: str, breach_check: bool
+) -> int:
+    """O dono devolve o acesso a quem esqueceu a senha. Devolve quantas sessões caíram.
+
+    Não pede a senha atual — se a pessoa a soubesse, não estaria aqui. Por isso a rota
+    exige `core.user.senha`, e por isso duas coisas acontecem juntas (ADR 0027):
+
+    `must_change_password` volta a valer, porque quem redefine não pode ficar sabendo a
+    senha de quem opera o caixa — sem isso a trilha de auditoria vira suposição.
+
+    E as sessões vivas caem. Redefinir senha deixando sessão aberta é falsa sensação de
+    segurança: se a redefinição foi porque alguém tomou a conta, quem tomou continuaria
+    dentro, com o refresh token na mão.
+    """
+    await recusar_se_vazada(nova_senha, habilitada=breach_check)
+
+    user.password_hash = await security.hash_password_async(nova_senha)
+    user.must_change_password = True
+    await session.flush()
+    return await encerrar_sessoes(session, user_id=user.id)
+
+
 # ------------------------------------------------------------------- entrada rápida
 #
 # O crachá identifica; o PIN autentica. Decisão e motivos:
@@ -787,9 +826,7 @@ async def registrar_lead(
     if ip is not None:
         desde = datetime.now(UTC) - timedelta(hours=1)
         quantos = await session.scalar(
-            select(func.count())
-            .select_from(Lead)
-            .where(Lead.ip == ip, Lead.created_at >= desde)
+            select(func.count()).select_from(Lead).where(Lead.ip == ip, Lead.created_at >= desde)
         )
         if (quantos or 0) >= LEADS_POR_HORA:
             raise LeadError(
@@ -811,8 +848,6 @@ async def esquecer_ip_antigo(session: AsyncSession) -> int:
     """
     corte = datetime.now(UTC) - timedelta(days=DIAS_DE_IP)
     resultado = await session.execute(
-        update(Lead)
-        .where(Lead.ip.is_not(None), Lead.created_at < corte)
-        .values(ip=None)
+        update(Lead).where(Lead.ip.is_not(None), Lead.created_at < corte).values(ip=None)
     )
     return resultado.rowcount or 0

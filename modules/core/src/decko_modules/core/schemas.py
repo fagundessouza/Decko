@@ -278,6 +278,18 @@ class TrocaDeSenhaIn(BaseModel):
     nova_senha: str = Field(min_length=MIN_PASSWORD_LENGTH, max_length=256)
 
 
+class RedefinicaoDeSenhaIn(BaseModel):
+    """O dono devolve o acesso a quem esqueceu. Não há senha atual: é esse o ponto."""
+
+    nova_senha: str = Field(min_length=MIN_PASSWORD_LENGTH, max_length=256)
+
+
+class RedefinicaoOut(BaseModel):
+    """O que a tela precisa dizer depois: a pessoa troca ao entrar, e as sessões caíram."""
+
+    sessoes_encerradas: int
+
+
 # ------------------------------------------------------------------- entrada rápida
 
 

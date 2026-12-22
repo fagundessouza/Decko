@@ -39,6 +39,8 @@ from decko_modules.core.schemas import (
     PapelOut,
     PapelResumoOut,
     ProfileOut,
+    RedefinicaoDeSenhaIn,
+    RedefinicaoOut,
     RefreshRequest,
     SeedResultOut,
     SessionOut,
@@ -734,6 +736,53 @@ async def definir_situacao(
         ip=audit.ip_de(request),
     )
     return await _um_membro(session, principal.tenant_id, user_id)
+
+
+@router.post("/users/{user_id}/senha", response_model=RedefinicaoOut)
+async def redefinir_senha(
+    user_id: uuid.UUID,
+    payload: RedefinicaoDeSenhaIn,
+    request: Request,
+    session: SessionDep,
+    principal: CurrentPrincipal,
+    _: Annotated[object, Depends(require("core.user.senha"))],
+) -> RedefinicaoOut:
+    """Devolve o acesso a quem esqueceu a senha, sem perder o histórico da pessoa.
+
+    Antes disto, esquecer a senha era definitivo: a única saída era criar uma segunda
+    conta, o que parte a trilha de auditoria em duas identidades. ADR 0027.
+    """
+    user = await _carregar_membro(session, principal.tenant_id, user_id)
+    if user.id == principal.user_id:
+        raise _invalido(
+            service.EquipeError("Para trocar a sua própria senha, use a troca de senha.")
+        )
+
+    try:
+        caidas = await service.redefinir_senha(
+            session,
+            user=user,
+            nova_senha=payload.nova_senha,
+            breach_check=get_settings().breach_check_enabled,
+        )
+    except SenhaVazadaError as exc:
+        raise _invalido(exc) from exc
+    except service.EquipeError as exc:
+        raise _invalido(exc) from exc
+
+    # A senha **não** entra na trilha, em forma nenhuma — ver o cabeçalho de `audit.py`.
+    # Quantas sessões caíram, sim: é o que permite reconstruir depois o que aconteceu.
+    audit.registrar(
+        session,
+        tenant_id=principal.tenant_id,
+        user_id=principal.user_id,
+        action="user.password.reset",
+        entity="user_account",
+        entity_id=str(user.id),
+        data={"sessoes_encerradas": caidas},
+        ip=audit.ip_de(request),
+    )
+    return RedefinicaoOut(sessoes_encerradas=caidas)
 
 
 @router.post("/auth/senha", status_code=status.HTTP_204_NO_CONTENT)

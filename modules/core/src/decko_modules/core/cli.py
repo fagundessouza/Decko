@@ -31,6 +31,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from decko.config import get_settings
 from decko.db import SessionFactory, bind_tenant, engine
 from decko.modules import discover, import_packages
+from decko_modules.core import service
 from decko_modules.core.activation import ADMIN_ROLE_NAME
 from decko_modules.core.activation import activate as activate_module
 from decko_modules.core.breach import SenhaVazadaError, recusar_se_vazada
@@ -339,6 +340,66 @@ async def _run_plataforma(args: argparse.Namespace) -> int:
     return 0
 
 
+async def _run_senha(args: argparse.Namespace) -> int:
+    """Devolve o acesso a quem se trancou para fora, inclusive o dono da empresa.
+
+    Existe porque a redefinição pela tela precisa de alguém de dentro já autenticado — e
+    quando quem esqueceu a senha é o próprio dono, não há esse alguém. Sem este comando, a
+    empresa inteira ficaria sem entrada. ADR 0027, decisão 5.
+
+    Não concede poder novo: quem opera o servidor já alcança o banco. O que ele dá é um
+    caminho auditado para um poder que já existia — e a linha fica na trilha da empresa.
+    """
+    email = args.email.strip().lower()
+    try:
+        senha = _read_password()
+    except BootstrapError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+
+    try:
+        async with SessionFactory() as session, session.begin():
+            tenant = await session.scalar(select(Tenant).where(Tenant.slug == args.tenant_slug))
+            if tenant is None:
+                print(f"Empresa '{args.tenant_slug}' não encontrada.", file=sys.stderr)
+                return 1
+
+            await bind_tenant(session, tenant.id)
+            user = await session.scalar(select(User).where(User.email == email))
+            if user is None:
+                print(f"'{email}' não existe em '{args.tenant_slug}'.", file=sys.stderr)
+                return 1
+
+            # Mesma regra da rota: a senha digitada aqui serve para entrar uma vez, e as
+            # sessões vivas caem. Quem opera o servidor não precisa ficar sabendo a senha
+            # de quem usa o sistema.
+            caidas = await service.redefinir_senha(
+                session,
+                user=user,
+                nova_senha=senha,
+                breach_check=get_settings().breach_check_enabled,
+            )
+
+            session.add(
+                AuditLog(
+                    tenant_id=tenant.id,
+                    user_id=user.id,
+                    action="user.password.reset",
+                    entity="user_account",
+                    entity_id=str(user.id),
+                    data={"sessoes_encerradas": caidas, "origem": "cli"},
+                )
+            )
+    except SenhaVazadaError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+    finally:
+        await engine.dispose()
+
+    print(f"Senha de {email} redefinida. Ela troca ao entrar; {caidas} sessão(ões) encerrada(s).")
+    return 0
+
+
 async def _run_plataforma_lista(_: argparse.Namespace) -> int:
     """Quem tem a marca hoje. Privilégio concentrado precisa ser conferível.
 
@@ -414,6 +475,14 @@ def main() -> int:
         "--remover", action="store_true", help="Desliga a marca em vez de ligar."
     )
     plataforma.set_defaults(handler=_run_plataforma)
+
+    senha = sub.add_parser(
+        "senha",
+        help="Redefine a senha de alguém. Para quem se trancou para fora, o dono inclusive.",
+    )
+    senha.add_argument("--tenant-slug", required=True, help="Empresa onde a conta vive.")
+    senha.add_argument("--email", required=True)
+    senha.set_defaults(handler=_run_senha)
 
     plataforma_lista = sub.add_parser(
         "plataforma-lista", help="Mostra quem administra a plataforma hoje."

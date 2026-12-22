@@ -25,6 +25,9 @@ provides = [
   "core.user.read",
   "core.user.create",
   "core.user.update",
+  # Redefinir a senha de outra pessoa. Separada de `update` de proposito: renomear alguem
+  # e poder entrar na conta dessa pessoa nao sao o mesmo poder. ADR 0027, decisao 4.
+  "core.user.senha",
   "core.user.deactivate",
   "core.role.read",
   "core.role.assign",

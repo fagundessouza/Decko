@@ -42,6 +42,18 @@ Objetivo: uma pessoa consegue entrar no sistema, e a empresa dela está isolada 
       empresa que não o tem e **nunca mais tocado**. Quem é criado entra com senha inicial
       e é obrigado a trocá-la — sem isso o dono conhece a senha do operador e "quem fez"
       é contestável. Decisão: `docs/adr/0020-operador-supervisor-e-papeis.md`
+- [x] **Recuperação de acesso.** Até 22/12/2026 esquecer a senha era definitivo:
+      `PATCH /users/{id}` só renomeava, a troca exige a senha atual — justamente a que a
+      pessoa não tem — e a única saída era criar uma segunda conta, o que parte a trilha
+      de auditoria em duas identidades. Agora o dono redefine pela tela, com permissão
+      própria (`core.user.senha`); a pessoa troca na entrada seguinte e as sessões vivas
+      dela caem junto. Quem se trancou para fora, o dono da empresa inclusive, sai pelo
+      servidor com `decko-admin senha`. Decisão:
+      `docs/adr/0027-recuperacao-de-acesso.md`
+- [ ] "Esqueci minha senha" de autoatendimento. **Depende de e-mail**, que o sistema não
+      tem: provedor contratado, SPF e DKIM em `decko.app.br`. Sem um canal fora do
+      sistema não há como provar que quem pede é quem diz ser, e um botão que não prova
+      nada é pior do que nenhum botão — ADR 0027, decisão 6
 - [ ] Criar e editar papel pela interface (`core.role.write`). Hoje o dono **escolhe**
       entre os papéis semeados, que é o que o Odoo tem nativamente — montar um do zero é
       o passo seguinte

@@ -380,9 +380,7 @@ class Lead(TimestampMixin, Base):
     #: pagar — sem isto, anúncio e boca a boca ficam indistinguíveis no fim do mês.
     origem: Mapped[str | None] = mapped_column(String(200), nullable=True)
     #: Quando a pessoa marcou que aceita ser contatada. É a base legal do contato.
-    consentimento_em: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False
-    )
+    consentimento_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     #: Guardado para conter robô, e apagado pela limpeza. Ver a classe acima.
     ip: Mapped[str | None] = mapped_column(String(45), nullable=True)
     #: Quando alguém falou com a pessoa. Nulo é "ainda não".

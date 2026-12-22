@@ -116,20 +116,25 @@ um item aberto, e é cache de consulta meteorológica — otimização, não fun
 
 ### A lacuna que a auditoria achou, e que não estava em lista nenhuma
 
-**Ninguém recupera o próprio acesso.**
+**Ninguém recuperava o próprio acesso.** Resolvida em parte, em 22/12/2026.
 
-Não existe "esqueci minha senha", não existe redefinição por administrador, e não existe
-e-mail saindo do sistema. As rotas de autenticação são entrar, renovar, sair, trocar a
-própria senha (já logado) e o PIN do balcão.
+Não havia redefinição nenhuma: `PATCH /users/{id}` só renomeava, e a troca de senha exige
+a senha atual — justamente a que quem esqueceu não tem. A única saída era criar uma segunda
+conta para a mesma pessoa, o que parte a trilha de auditoria em duas identidades.
 
-Enquanto o único usuário é quem construiu o sistema, isso não aparece. **Na primeira vez que
-um funcionário do cliente esquecer a senha, a única saída é o mantenedor abrir um terminal
-na máquina.** Para software vendido a terceiro isso não é um incômodo, é um impedimento — e
-é barato de resolver perto de tudo o mais desta lista.
+**O que passou a existir:** o dono redefine a senha de quem é da equipe, pela tela, com
+permissão própria; a pessoa troca na entrada seguinte e as sessões vivas dela caem junto.
+Quem se trancou para fora, o dono da empresa inclusive, sai por um comando no servidor.
+Isso cobre o caso que acontece toda semana — o operador que esqueceu — sem depender de
+nada contratado. Decisão: `docs/adr/0027-recuperacao-de-acesso.md`.
 
-Ela puxa uma segunda: **nada sai do sistema por e-mail.** O pedido de contato do site cai no
-banco e ninguém é avisado; a recuperação de acesso precisa de e-mail; a cobrança do mês
-também. É uma peça só que destrava três coisas.
+**O que continua faltando:** o "esqueci minha senha" de autoatendimento, e ele depende de
+e-mail. Enquanto não houver, o cliente que trancar a conta do dono depende de quem hospeda
+o sistema — hoje, quem o escreve. É um custo operacional conhecido, não uma surpresa.
+
+E isso puxa a lacuna que não foi resolvida: **nada sai do sistema por e-mail.** O pedido de
+contato do site cai no banco e ninguém é avisado; o autoatendimento de senha precisa de
+e-mail; a cobrança do mês também. É uma peça só que destrava três coisas.
 
 ### O que está decidido e não construído
 
@@ -169,7 +174,7 @@ Essa ausência é a razão de este documento existir.
 | **Backup e restauração** | **Resolvido em 13/11/2026.** Cópia diária que recusa dump ilegível, restauração conferida, e a cópia sai da máquina cifrada com AES256 | Conferir que o destino remoto está de fato configurado na caixa, e não só disponível no script |
 | **Cobrança** | Módulo `assinaturas` existe: plano, assinante, cobrança mensal e a regra de inadimplência inteira | Falta meio de pagamento. O **como** está decidido na `docs/adr/0017-meios-de-pagamento.md`; o **com quem**, não |
 | **Suporte** | Nada | Canal, horário e o que acontece quando o caixa para às 18h de sábado |
-| **Recuperar acesso** | Nada | "Esqueci minha senha", redefinição por administrador, e o e-mail que as duas exigem. Ver 4.1 — é a lacuna mais barata e a que bate primeiro |
+| **Recuperar acesso** | O dono redefine a senha da equipe pela tela, e `decko-admin senha` destranca quem se trancou para fora, o dono inclusive | Falta o "esqueci minha senha" de autoatendimento, que depende de e-mail. Ver 4.1 |
 
 ### 5.2 Bloqueio de produto — só para o lado comércio
 

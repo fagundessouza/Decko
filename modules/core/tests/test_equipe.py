@@ -448,3 +448,197 @@ async def test_a_trilha_registra_quem_criou_e_nunca_a_senha(
     assert linha.data["email"] == corpo["email"]
     # Senha não entra na trilha em forma nenhuma — ver o cabeçalho de `audit.py`.
     assert SENHA not in str(linha.data)
+
+
+# --------------------------------------------------------- devolver o acesso de quem esqueceu
+#
+# Até 22/12/2026 esquecer a senha era definitivo: `PATCH /users/{id}` só renomeava, e a
+# troca exige a senha atual — justamente a que a pessoa não tem. A única saída era criar
+# uma segunda conta, o que parte a trilha de auditoria em duas identidades.
+# ADR 0027.
+
+
+async def _entrar(client: AsyncClient, loja: Loja, email: str, senha: str):
+    return await client.post(
+        f"{BASE}/auth/login",
+        json={"tenant_slug": loja.slug, "email": email, "password": senha},
+    )
+
+
+async def test_dono_devolve_o_acesso_a_quem_esqueceu_a_senha(
+    client: AsyncClient, loja: Loja
+) -> None:
+    """O caso que acontece na primeira semana de uso: operador esquece a senha."""
+    corpo = (await _criar(client, loja)).json()
+
+    redefinida = await client.post(
+        f"{BASE}/users/{corpo['id']}/senha",
+        headers=_auth(loja.token),
+        json={"nova_senha": NOVA_SENHA},
+    )
+    assert redefinida.status_code == 200, redefinida.text
+
+    velha = await _entrar(client, loja, corpo["email"], SENHA)
+    assert velha.status_code == 401
+
+    nova = await _entrar(client, loja, corpo["email"], NOVA_SENHA)
+    assert nova.status_code == 200, nova.text
+
+
+async def test_quem_teve_a_senha_redefinida_troca_ao_entrar(
+    client: AsyncClient, loja: Loja
+) -> None:
+    """Senão o dono passa a saber a senha de quem opera o caixa, e a trilha vira suposição.
+
+    O operador já tinha trocado a senha antes de esquecê-la — `must_change_password` estava
+    desligado. A redefinição precisa ligá-lo de novo.
+    """
+    corpo = (await _criar(client, loja)).json()
+    primeira = await _entrar(client, loja, corpo["email"], SENHA)
+    await client.post(
+        f"{BASE}/auth/senha",
+        headers=_auth(primeira.json()["access_token"]),
+        json={"senha_atual": SENHA, "nova_senha": NOVA_SENHA},
+    )
+
+    outra = "terceira-senha-local-de-teste-789"
+    await client.post(
+        f"{BASE}/users/{corpo['id']}/senha",
+        headers=_auth(loja.token),
+        json={"nova_senha": outra},
+    )
+
+    entrada = await _entrar(client, loja, corpo["email"], outra)
+    sessao = (
+        await client.get(f"{BASE}/auth/me", headers=_auth(entrada.json()["access_token"]))
+    ).json()
+    assert sessao["user"]["must_change_password"] is True
+
+
+async def test_redefinir_derruba_a_sessao_que_estava_aberta(
+    client: AsyncClient, loja: Loja
+) -> None:
+    """Se a redefinição foi porque alguém tomou a conta, quem tomou tem de cair junto.
+
+    O refresh token é o que sobrevive à troca do access token: deixá-lo vivo faria da
+    redefinição uma falsa sensação de segurança.
+    """
+    corpo = (await _criar(client, loja)).json()
+    entrada = (await _entrar(client, loja, corpo["email"], SENHA)).json()
+
+    # A sessão funciona antes.
+    antes = await client.post(
+        f"{BASE}/auth/refresh", json={"refresh_token": entrada["refresh_token"]}
+    )
+    assert antes.status_code == 200, antes.text
+
+    redefinida = await client.post(
+        f"{BASE}/users/{corpo['id']}/senha",
+        headers=_auth(loja.token),
+        json={"nova_senha": NOVA_SENHA},
+    )
+    assert redefinida.json()["sessoes_encerradas"] >= 1
+
+    depois = await client.post(
+        f"{BASE}/auth/refresh", json={"refresh_token": antes.json()["refresh_token"]}
+    )
+    assert depois.status_code == 401
+
+
+async def test_operador_nao_redefine_a_senha_de_ninguem(client: AsyncClient, loja: Loja) -> None:
+    """Redefinir a senha de alguém é poder entrar na conta dessa pessoa."""
+    alvo = (await _criar(client, loja)).json()
+    outro = (await _criar(client, loja)).json()
+    entrada = await _entrar(client, loja, outro["email"], SENHA)
+
+    recusada = await client.post(
+        f"{BASE}/users/{alvo['id']}/senha",
+        headers=_auth(entrada.json()["access_token"]),
+        json={"nova_senha": NOVA_SENHA},
+    )
+    assert recusada.status_code == 403, recusada.text
+
+
+async def test_ver_e_renomear_a_equipe_nao_da_direito_a_redefinir_senha(
+    client: AsyncClient, loja: Loja
+) -> None:
+    """Administrar a equipe e poder entrar na conta de alguém são poderes diferentes.
+
+    O teste acima não bastava: o operador também não tem `core.user.read`, então trocar a
+    exigência da rota por uma permissão mais fraca continuaria recusando aquele operador —
+    e a troca passaria despercebida. Aqui a pessoa tem `read` e `update` **e não tem**
+    `core.user.senha`; se a rota exigir menos do que exige, ela entra. ADR 0027, decisão 4.
+    """
+    alvo = (await _criar(client, loja)).json()
+    gerente = (await _criar(client, loja)).json()
+    papel = await _papel(client, loja, OPERADOR)
+
+    async with SessionFactory() as session, session.begin():
+        await bind_tenant(session, loja.tenant_id)
+        for permissao in ("core.user.read", "core.user.update", "core.user.create"):
+            session.add(
+                RolePermission(
+                    tenant_id=loja.tenant_id,
+                    role_id=uuid.UUID(papel["id"]),
+                    permission=permissao,
+                )
+            )
+
+    entrada = await _entrar(client, loja, gerente["email"], SENHA)
+    token = entrada.json()["access_token"]
+
+    # Ela realmente administra a equipe: renomear passa.
+    renomeou = await client.patch(
+        f"{BASE}/users/{alvo['id']}",
+        headers=_auth(token),
+        json={"full_name": "Nome Trocado"},
+    )
+    assert renomeou.status_code == 200, renomeou.text
+
+    # E mesmo assim não redefine a senha de ninguém.
+    recusada = await client.post(
+        f"{BASE}/users/{alvo['id']}/senha",
+        headers=_auth(token),
+        json={"nova_senha": NOVA_SENHA},
+    )
+    assert recusada.status_code == 403, recusada.text
+
+
+async def test_a_propria_senha_nao_se_redefine_por_aqui(client: AsyncClient, loja: Loja) -> None:
+    """Quem está autenticado sabe a senha atual: o caminho dele é a troca, que a confere."""
+    eu = (await client.get(f"{BASE}/auth/me", headers=_auth(loja.token))).json()["user"]
+
+    recusada = await client.post(
+        f"{BASE}/users/{eu['id']}/senha",
+        headers=_auth(loja.token),
+        json={"nova_senha": NOVA_SENHA},
+    )
+    assert recusada.status_code == 422, recusada.text
+
+
+async def test_a_trilha_registra_a_redefinicao_e_nunca_a_senha(
+    client: AsyncClient, loja: Loja
+) -> None:
+    corpo = (await _criar(client, loja)).json()
+    await _entrar(client, loja, corpo["email"], SENHA)
+    await client.post(
+        f"{BASE}/users/{corpo['id']}/senha",
+        headers=_auth(loja.token),
+        json={"nova_senha": NOVA_SENHA},
+    )
+
+    async with SessionFactory() as session:
+        await bind_tenant(session, loja.tenant_id)
+        linha = (
+            await session.execute(
+                select(AuditLog).where(
+                    AuditLog.tenant_id == loja.tenant_id,
+                    AuditLog.action == "user.password.reset",
+                    AuditLog.entity_id == corpo["id"],
+                )
+            )
+        ).scalar_one()
+
+    assert linha.data is not None
+    assert linha.data["sessoes_encerradas"] >= 1
+    assert NOVA_SENHA not in str(linha.data)

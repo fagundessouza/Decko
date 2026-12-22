@@ -47,9 +47,7 @@ def upgrade() -> None:
     )
     # A conferência de enxurrada consulta por IP e hora; sem índice ela varre a tabela a
     # cada envio do formulário, que é justamente o caminho que um robô repete.
-    op.create_index(
-        "ix_core_lead_ip_created_at", "core_lead", ["ip", "created_at"], unique=False
-    )
+    op.create_index("ix_core_lead_ip_created_at", "core_lead", ["ip", "created_at"], unique=False)
     # Nenhuma política de isolamento aqui, e isso é deliberado: `core_lead` vive fora da
     # fronteira de empresa, como `tenant` — um lead ainda não é empresa nenhuma. Quem o lê
     # é o nível de plataforma, conferido na borda (`require_platform_admin`).

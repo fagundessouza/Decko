@@ -137,9 +137,7 @@ async def test_o_campo_armadilha_engole_o_robo(client: AsyncClient) -> None:
     que conseguiu. É o oposto do CAPTCHA, que empurra o custo do nosso spam para a
     paciência de quem quer falar com a gente.
     """
-    resposta = await client.post(
-        f"{CORE}/leads", json=_pedido(site="http://spam.exemplo")
-    )
+    resposta = await client.post(f"{CORE}/leads", json=_pedido(site="http://spam.exemplo"))
 
     assert resposta.status_code == 201, resposta.text
     assert resposta.json() == {"recebido": True}
@@ -247,9 +245,7 @@ async def test_a_resposta_publica_nao_conta_nada_de_dentro(client: AsyncClient) 
 
 async def test_o_ip_velho_e_esquecido_e_o_pedido_fica(client: AsyncClient) -> None:
     """O IP serve para conter robô na hora; depois é rastro de gente guardado sem motivo."""
-    await client.post(
-        f"{CORE}/leads", json=_pedido(), headers={"CF-Connecting-IP": "203.0.113.7"}
-    )
+    await client.post(f"{CORE}/leads", json=_pedido(), headers={"CF-Connecting-IP": "203.0.113.7"})
 
     async with SessionFactory() as session, session.begin():
         lead = (await session.execute(select(Lead))).scalars().one()

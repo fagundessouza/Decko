@@ -376,6 +376,10 @@ export const equipe = {
   trocarSenha: (senha_atual: string, nova_senha: string): Promise<void> =>
     authedJson("/core/auth/senha", { method: "POST", body: { senha_atual, nova_senha } }),
 
+  /** Devolve o acesso a quem esqueceu. A pessoa troca ao entrar e as sessões dela caem. */
+  redefinirSenha: (userId: string, nova_senha: string): Promise<{ sessoes_encerradas: number }> =>
+    authedJson(`/core/users/${userId}/senha`, { method: "POST", body: { nova_senha } }),
+
   /** A pessoa define o próprio PIN, confirmando com a senha dela. */
   definirPin: (senha: string, pin: string): Promise<void> =>
     authedJson("/core/auth/pin", { method: "PUT", body: { senha, pin } }),

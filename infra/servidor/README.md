@@ -114,6 +114,29 @@ O último é real no nível gratuito. Cobri-lo exige um segundo destino em outro
 `infra/tvbox/configurar-backup-remoto.sh` faz isso com Google Drive, e precisa do OAuth na
 conta de quem administra.
 
+## Destrancar quem perdeu a senha
+
+Pela tela, o dono da empresa redefine a senha de quem é da equipe — é o caso comum, e não
+precisa do servidor. Mas quando quem esqueceu é o **próprio dono**, não há ninguém de
+dentro para fazer isso, e a empresa inteira fica sem entrada. Daí este comando:
+
+```bash
+sudo bash -c 'set -a; . /etc/decko/decko.env; set +a; cd /opt/decko/app \
+  && sudo -E -u decko .venv/bin/decko-admin senha --tenant-slug <empresa> --email <e-mail>'
+```
+
+A volta pelo `sudo` duas vezes tem motivo: `/etc/decko/decko.env` é 600 do root — quem lê
+é o systemd —, então o arquivo é lido como root e só depois o comando desce para o usuário
+`decko`, que é quem o serviço usa. Para ver as empresas, troque `senha ...` por `status`.
+
+Ele pergunta a senha nova no terminal — nunca por argumento, que ficaria no histórico do
+shell e na lista de processos. A pessoa troca essa senha ao entrar, as sessões abertas
+dela caem, e a linha fica na trilha de auditoria da empresa.
+
+Não concede poder novo: quem opera esta máquina já alcança o banco. O que ele dá é um
+caminho auditado para um poder que já existia. Motivos em
+`docs/adr/0027-recuperacao-de-acesso.md`.
+
 ## O que ainda falta aqui
 
 - **Limpar as regras de SSH antigas** na lista de segurança da Oracle. Há `/32` de IPs
