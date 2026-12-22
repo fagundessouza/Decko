@@ -33,7 +33,11 @@ abri-las.
 
 ### 1. O painel do dono vira aplicativo próprio, `apps/admin`
 
-Publicado em domínio próprio, separado do app que o cliente usa.
+Publicado em **`admin.decko.app.br`**, separado de `decko.app.br`, que é o sistema que o
+cliente usa. Subdomínio e não caminho (`decko.app.br/admin`) porque é o endereço que faz a
+separação valer: caminho na mesma origem compartilha cookie, `localStorage` e service
+worker, e a sessão do dono voltaria a morar no mesmo lugar que a do cliente — que é
+exatamente o que esta ADR desfaz.
 
 A alternativa era mantê-lo no mesmo app, atrás de `is_platform_admin` — mais barata de
 operar, porque é um pacote e um deploy só. Foi recusada por escolha do dono do projeto, e
