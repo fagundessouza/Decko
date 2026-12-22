@@ -259,6 +259,23 @@ só e é quase todo dado-semente. O peso está na base compartilhada, que vem pr
       clientes" que lista as empresas, e o `tenant_assinante_id` no contato, que diz a quem
       aquela assinatura dá acesso. Nenhum papel concede a marca, e **nada nesta fatia lê de
       dentro de empresa alheia** — ver `docs/adr/0021-nivel-de-plataforma.md`
+- [x] **O painel do dono sai do app do cliente.** Em 22/12/2026. A ADR 0021 criou o nível
+      de plataforma mas não disse **onde** ele aparece, e ele foi crescendo dentro do mesmo
+      aplicativo que o cliente usa — com duas cercas diferentes para a mesma ideia: "Meus
+      clientes" escondida por `is_platform_admin`, "Assinaturas" por `interno = true`. A
+      segunda era mais fraca do que parecia: `interno` só tira o módulo da vitrine, e as
+      rotas de cobrança exigiam permissões comuns de empresa — bastaria o módulo chegar a
+      um cliente por outro caminho para a API entregar a ele a régua com que ele é medido.
+      Agora as rotas exigem nível de plataforma no servidor, e as duas telas vivem em
+      `apps/admin`, publicado à parte. O kit visual e a sessão viraram `packages/ui` e
+      `packages/base` para não haver duas cópias. Ver
+      `docs/adr/0028-painel-do-dono-em-app-proprio.md`
+- [ ] **Workspace npm na raiz.** Sem ele, código em `packages/` não acha o React: o
+      TypeScript procura tipos subindo a partir da pasta do arquivo, e o empacotador
+      resolve import do mesmo jeito — nenhum dos dois passa por `apps/*/node_modules`. Hoje
+      há endereço escrito à mão no `vite.config.ts` e no `tsconfig.app.json` dos dois apps
+      para contornar. Mexe no `npm ci` da esteira e na montagem da Vercel, então merece
+      mudança própria
 - [x] **Domínio próprio e túnel nomeado.** `decko.app.br` registrado em 16/11/2026, com a
       tela em `decko.app.br` e a API em `api.decko.app.br`. O túnel rápido sorteia uma URL
       a cada reinicialização, e com cliente de verdade entrando isso é o sistema fora do ar
