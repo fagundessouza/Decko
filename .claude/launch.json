@@ -36,6 +36,18 @@
         "4173"
       ],
       "port": 4173
+    },
+    {
+      "name": "site",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "--yes",
+        "serve",
+        "apps/site",
+        "-l",
+        "4175"
+      ],
+      "port": 4175
     }
   ]
 }

@@ -8,7 +8,13 @@
  * serviço de terceiro que ficaria com os dados de quem pediu contato.
  */
 
-const API = "https://api.decko.app.br/api/v1/core/leads";
+/* Endereco relativo, e nao `https://api.decko.app.br/...`: a chamada sai sob o dominio
+ * da propria pagina e a Vercel a reescreve para a API (ver vercel.json). Com endereco
+ * absoluto seria requisicao entre origens, e a API responde ao preflight com 400 e nenhum
+ * `access-control-allow-origin` — `cors_origins` vem vazia de proposito. O formulario
+ * falharia calado, que e o pior defeito possivel numa pagina cujo unico proposito e
+ * receber contato. Mesmo arranjo que o sistema e o painel usam. */
+const API = "/api/v1/core/leads";
 
 const formulario = document.getElementById("formulario");
 const recado = document.getElementById("recado");
