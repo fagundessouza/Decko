@@ -1,0 +1,43 @@
+[Unit]
+Description=Decko API
+Documentation=https://github.com/fagundessouza/Decko
+Requires=postgresql@18-main.service
+After=network-online.target postgresql@18-main.service
+Wants=network-online.target
+
+# Nunca desistir de tentar.
+#
+# O padrao do systemd para aqui depois de cinco partidas em dez segundos, e deixa a
+# unidade morta ate alguem mandar subir a mao. Num servidor que ninguem olha de hora em
+# hora, "alguem" demora — e a lição veio do pico de energia de 17/11/2026, que derrubou
+# a maquina anterior duas vezes na mesma madrugada.
+#
+# Vai em [Unit], e nao em [Service]: em [Service] o systemd simplesmente ignora, e o
+# limite continua valendo sem ninguem perceber. Conferido com `systemctl show`.
+StartLimitIntervalSec=0
+
+[Service]
+Type=exec
+User=decko
+Group=decko
+WorkingDirectory=/opt/decko/app
+Environment=HOME=/opt/decko
+EnvironmentFile=/etc/decko/decko.env
+ExecStart=/usr/local/bin/uv run --frozen --no-dev uvicorn decko.main:app --host 127.0.0.1 --port 8000
+Restart=always
+RestartSec=5
+
+# A API so escuta em 127.0.0.1: quem a expoe e o nginx, que termina o TLS e repassa.
+# Nada do Decko fica aberto na rede sem passar por ele — e, numa maquina que divide
+# espaco com outros servicos, isso tambem impede vizinho de alcancar a API por engano.
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/opt/decko
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+
+[Install]
+WantedBy=multi-user.target
