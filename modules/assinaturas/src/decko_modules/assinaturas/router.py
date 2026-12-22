@@ -29,9 +29,21 @@ from decko_modules.assinaturas.schemas import (
 )
 from decko_modules.clientes.models import Cliente
 from decko_modules.core import audit
-from decko_modules.core.deps import CurrentPrincipal, require
+from decko_modules.core.deps import CurrentPrincipal, require, require_platform_admin
 
-router = APIRouter()
+# Nivel de plataforma no router inteiro, e nao rota a rota.
+#
+# Este modulo e a regua com que o Decko cobra dos clientes, e ate 22/12/2026 o que o
+# mantinha longe deles era so `interno = true`, que apenas tira o modulo da vitrine de
+# instalacao. As rotas abaixo exigiam `assinaturas.*`, que sao permissoes comuns de
+# empresa: bastaria o modulo chegar a uma empresa cliente por outro caminho — linha de
+# comando, semeadura errada, defeito futuro — para a API entregar a ela a cobranca da
+# plataforma. A cerca era de interface; agora e do servidor.
+#
+# No router e nao em cada rota porque a lista cresce: rota nova nasceria desprotegida, e
+# esse e o tipo de esquecimento que ninguem percebe ate ser tarde. Ver
+# docs/adr/0028-painel-do-dono-em-app-proprio.md, decisao 2.
+router = APIRouter(dependencies=[Depends(require_platform_admin)])
 
 SessionDep = Annotated[AsyncSession, Depends(get_session)]
 

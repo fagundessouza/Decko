@@ -18,14 +18,14 @@ from decimal import Decimal
 
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
-from sqlalchemy import delete
+from sqlalchemy import delete, select
 
-from decko.db import SessionFactory
+from decko.db import SessionFactory, bind_tenant
 from decko.main import create_app
 from decko_modules.assinaturas.models import Acesso, Cobranca, StatusCobranca
 from decko_modules.assinaturas.service import acesso_de, limite_de
 from decko_modules.core.cli import _bootstrap
-from decko_modules.core.models import Tenant
+from decko_modules.core.models import Tenant, User
 
 PASSWORD = "senha-local-de-teste-123"
 CORE = "/api/v1/core"
@@ -51,7 +51,7 @@ async def empresa() -> AsyncIterator[Empresa]:
     email = f"dono-{sufixo}@teste-decko.com.br"
 
     async with SessionFactory() as session, session.begin():
-        tenant, _user, _granted = await _bootstrap(
+        tenant, user, _granted = await _bootstrap(
             session,
             tenant_name="Decko de Teste",
             tenant_slug=slug,
@@ -61,6 +61,12 @@ async def empresa() -> AsyncIterator[Empresa]:
             modules=["clientes", "assinaturas"],
         )
         tenant_id = tenant.id
+        # Este módulo é a régua com que o Decko cobra dos clientes, e desde 22/12/2026 as
+        # rotas exigem nível de plataforma — não basta ter as permissões de empresa. Quem
+        # opera cobrança no mundo real tem essa marca; a fixture precisa refletir isso,
+        # senão testaria um usuário que não existe. Ver
+        # docs/adr/0028-painel-do-dono-em-app-proprio.md, decisão 2.
+        user.is_platform_admin = True
 
     async with AsyncClient(
         transport=ASGITransport(app=create_app()), base_url="http://test"
@@ -373,3 +379,35 @@ async def test_assinatura_que_comeca_depois_nao_e_cobrada_pelo_mes(empresa: Empr
 
 async def test_listar_exige_autenticacao(empresa: Empresa) -> None:
     assert (await empresa.client.get(f"{ASSINATURAS}/assinaturas")).status_code == 401
+
+
+async def test_permissao_de_empresa_nao_abre_a_cobranca_da_plataforma(empresa: Empresa) -> None:
+    """Ter `assinaturas.*` não basta: a cobrança do Decko é nível de plataforma.
+
+    Este é o defeito que a ADR 0028 fechou. Até 22/12/2026 o que mantinha o módulo longe
+    das empresas clientes era `interno = true`, que só o tira da vitrine de instalação —
+    as rotas exigiam permissões comuns de empresa. Bastaria o módulo chegar a um cliente
+    por outro caminho (linha de comando, semeadura errada) para a API entregar a ele a
+    régua com que ele é medido.
+
+    O teste tira **apenas** a marca de plataforma e mantém todas as permissões. Se alguém
+    trocar `require_platform_admin` de volta por `require("assinaturas...")`, é aqui que
+    aparece — nos outros testes não, porque lá o usuário tem as duas coisas.
+    """
+    async with SessionFactory() as session, session.begin():
+        # Sem isto a consulta volta vazia, e não por não haver usuário: `user_account` tem
+        # RLS com FORCE, e sessão sem `decko.tenant_id` não enxerga linha nenhuma — o
+        # padrão é negar, que é a ADR 0001.
+        await bind_tenant(session, empresa.tenant_id)
+        user = (
+            await session.execute(select(User).where(User.tenant_id == empresa.tenant_id).limit(1))
+        ).scalar_one()
+        user.is_platform_admin = False
+
+    # Token velho não salva ninguém: a marca é conferida no banco a cada chamada, não lida
+    # do token — ADR 0021. É por isso que não é preciso entrar de novo aqui.
+    resposta = await empresa.client.get(f"{ASSINATURAS}/assinaturas", headers=empresa.auth)
+
+    # 404 e não 403: para quem não administra a plataforma, esta área não existe. 403
+    # confirmaria que ela está ali.
+    assert resposta.status_code == 404, resposta.text
