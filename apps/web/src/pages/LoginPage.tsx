@@ -1,9 +1,9 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 
-import { Alert } from "../components/Alert";
-import { Button } from "../components/Button";
-import { TextField } from "../components/TextField";
+import { Alert } from "@decko/ui";
+import { Button } from "@decko/ui";
+import { TextField } from "@decko/ui";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { login } from "../lib/api";
 import type { SessionInfo } from "../lib/api";

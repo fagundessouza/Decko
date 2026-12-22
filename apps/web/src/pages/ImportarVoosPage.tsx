@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 
-import { Alert } from "../components/Alert";
+import { Alert } from "@decko/ui";
 import { Page, PageHeader } from "../components/AppShell";
-import { Badge } from "../components/Badge";
-import { Button } from "../components/Button";
-import { Card, CardBody, CardHeader, Row } from "../components/Card";
-import { Modal } from "../components/Modal";
-import { Select } from "../components/Select";
-import { TextField } from "../components/TextField";
+import { Badge } from "@decko/ui";
+import { Button } from "@decko/ui";
+import { Card, CardBody, CardHeader, Row } from "@decko/ui";
+import { Modal } from "@decko/ui";
+import { Select } from "@decko/ui";
+import { TextField } from "@decko/ui";
 import { agro } from "../lib/agro";
 import { comercial } from "../lib/comercial";
 import type { Produto } from "../lib/comercial";

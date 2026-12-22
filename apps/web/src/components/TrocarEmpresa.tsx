@@ -3,10 +3,10 @@ import { useState } from "react";
 import { switchCompany } from "../lib/api";
 import type { SessionInfo } from "../lib/api";
 import { session } from "../lib/session";
-import { Alert } from "./Alert";
-import { Button } from "./Button";
-import { Modal } from "./Modal";
-import { TextField } from "./TextField";
+import { Alert } from "@decko/ui";
+import { Button } from "@decko/ui";
+import { Modal } from "@decko/ui";
+import { TextField } from "@decko/ui";
 
 interface Props {
   open: boolean;

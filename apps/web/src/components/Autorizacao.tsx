@@ -4,11 +4,11 @@ import type { ReactNode } from "react";
 import { ApiError } from "../lib/api";
 import { pdv } from "../lib/pdv";
 import type { Autorizador, Credencial } from "../lib/pdv";
-import { Alert } from "./Alert";
-import { Button } from "./Button";
-import { Modal } from "./Modal";
-import { Select } from "./Select";
-import { TextField } from "./TextField";
+import { Alert } from "@decko/ui";
+import { Button } from "@decko/ui";
+import { Modal } from "@decko/ui";
+import { Select } from "@decko/ui";
+import { TextField } from "@decko/ui";
 
 type Acao = (credencial?: Credencial) => Promise<unknown>;
 

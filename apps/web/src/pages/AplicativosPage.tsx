@@ -1,15 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
 
-import { Alert } from "../components/Alert";
+import { Alert } from "@decko/ui";
 import { Page, PageHeader } from "../components/AppShell";
-import { Badge } from "../components/Badge";
-import { Button } from "../components/Button";
-import { Card } from "../components/Card";
-import { Modal } from "../components/Modal";
+import { Badge } from "@decko/ui";
+import { Button } from "@decko/ui";
+import { Card } from "@decko/ui";
+import { Modal } from "@decko/ui";
 import { ModuleIcon } from "../components/ModuleIcon";
 import { ModuleTile } from "../components/ModuleTile";
 import type { Accent } from "../components/ModuleTile";
-import { TextField } from "../components/TextField";
+import { TextField } from "@decko/ui";
 import { platform } from "../lib/profiles";
 import type { Module } from "../lib/profiles";
 

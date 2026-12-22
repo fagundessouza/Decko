@@ -1,14 +1,14 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 
-import { Alert } from "../components/Alert";
+import { Alert } from "@decko/ui";
 import { Page, PageHeader } from "../components/AppShell";
 import { useAutorizacao } from "../components/Autorizacao";
-import { Button } from "../components/Button";
-import { Card, CardBody, CardHeader } from "../components/Card";
-import { Modal } from "../components/Modal";
-import { Select } from "../components/Select";
-import { TextField } from "../components/TextField";
+import { Button } from "@decko/ui";
+import { Card, CardBody, CardHeader } from "@decko/ui";
+import { Modal } from "@decko/ui";
+import { Select } from "@decko/ui";
+import { TextField } from "@decko/ui";
 import { brl, num } from "../lib/format";
 import { DESTINOS, FORMAS, pdv } from "../lib/pdv";
 import type {

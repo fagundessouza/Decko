@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 
-import { Alert } from "../components/Alert";
+import { Alert } from "@decko/ui";
 import { Page, PageHeader } from "../components/AppShell";
-import { Badge } from "../components/Badge";
-import { Button } from "../components/Button";
-import { Card, CardBody, CardHeader } from "../components/Card";
-import { Select } from "../components/Select";
+import { Badge } from "@decko/ui";
+import { Button } from "@decko/ui";
+import { Card, CardBody, CardHeader } from "@decko/ui";
+import { Select } from "@decko/ui";
 import { comercial, describeUnidade } from "../lib/comercial";
 import type { Unidade } from "../lib/comercial";
 import { compras, explicarVinculo } from "../lib/compras";

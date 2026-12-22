@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
-import { Alert } from "../components/Alert";
+import { Alert } from "@decko/ui";
 import { Page, PageHeader } from "../components/AppShell";
-import { Badge } from "../components/Badge";
-import { Button } from "../components/Button";
-import { Card, CardBody, Row } from "../components/Card";
+import { Badge } from "@decko/ui";
+import { Button } from "@decko/ui";
+import { Card, CardBody, Row } from "@decko/ui";
 import { compras } from "../lib/compras";
 import type { NotaResumo, StatusNota } from "../lib/compras";
 import { brl } from "../lib/format";

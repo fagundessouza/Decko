@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 
 import { equipe } from "../lib/api";
-import { Alert } from "./Alert";
-import { Button } from "./Button";
-import { Modal } from "./Modal";
-import { TextField } from "./TextField";
+import { Alert } from "@decko/ui";
+import { Button } from "@decko/ui";
+import { Modal } from "@decko/ui";
+import { TextField } from "@decko/ui";
 
 interface Props {
   open: boolean;

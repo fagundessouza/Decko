@@ -2,8 +2,8 @@ import { lazy, Suspense, useEffect, useState } from "react";
 
 import { AppShell, Page, PageHeader } from "./components/AppShell";
 import type { NavItem } from "./components/AppShell";
-import { Alert } from "./components/Alert";
-import { Card } from "./components/Card";
+import { Alert } from "@decko/ui";
+import { Card } from "@decko/ui";
 import { ModuleIcon } from "./components/ModuleIcon";
 import { ModuleTile } from "./components/ModuleTile";
 import { logout, renewSession, restoreSession, SemRedeError } from "./lib/api";

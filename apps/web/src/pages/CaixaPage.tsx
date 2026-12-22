@@ -1,10 +1,10 @@
 import { useState } from "react";
 
-import { Alert } from "../components/Alert";
+import { Alert } from "@decko/ui";
 import { Page, PageHeader } from "../components/AppShell";
-import { Button } from "../components/Button";
-import { Card, CardBody, CardHeader } from "../components/Card";
-import { TextField } from "../components/TextField";
+import { Button } from "@decko/ui";
+import { Card, CardBody, CardHeader } from "@decko/ui";
+import { TextField } from "@decko/ui";
 import { brl, num, todayLocal } from "../lib/format";
 import { FORMAS, pdv } from "../lib/pdv";
 import type { Conferencia } from "../lib/pdv";

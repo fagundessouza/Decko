@@ -1,10 +1,10 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 
 import { Page, PageHeader } from "../components/AppShell";
-import { Badge } from "../components/Badge";
-import { Button } from "../components/Button";
-import { Modal } from "../components/Modal";
-import { Card, Row } from "../components/Card";
+import { Badge } from "@decko/ui";
+import { Button } from "@decko/ui";
+import { Modal } from "@decko/ui";
+import { Card, Row } from "@decko/ui";
 import { comercial } from "../lib/comercial";
 import type { Produto, Unidade } from "../lib/comercial";
 import { ncmMask, num } from "../lib/format";

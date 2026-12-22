@@ -7,18 +7,18 @@ import {
   useState,
 } from "react";
 
-import { Alert } from "../components/Alert";
+import { Alert } from "@decko/ui";
 import { useAutorizacao } from "../components/Autorizacao";
 import { MeuPin } from "../components/MeuPin";
 import { TrocarOperador } from "../components/TrocarOperador";
 import { Page, PageHeader } from "../components/AppShell";
-import { Badge } from "../components/Badge";
-import { Button } from "../components/Button";
-import { Card, CardBody, CardHeader } from "../components/Card";
-import { Modal } from "../components/Modal";
-import { Select } from "../components/Select";
+import { Badge } from "@decko/ui";
+import { Button } from "@decko/ui";
+import { Card, CardBody, CardHeader } from "@decko/ui";
+import { Modal } from "@decko/ui";
+import { Select } from "@decko/ui";
 import { LarguraDoPapel, Recibo } from "../components/Recibo";
-import { TextField } from "../components/TextField";
+import { TextField } from "@decko/ui";
 import type { Cliente } from "../lib/clientes";
 import { listar as listarCarteira } from "../lib/carteira";
 import * as balcao from "../lib/balcao";

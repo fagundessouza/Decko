@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
-import { Button } from "./Button";
-import { Card, CardBody } from "./Card";
+import { Button } from "@decko/ui";
+import { Card, CardBody } from "@decko/ui";
 
 interface Props {
   steps: string[];

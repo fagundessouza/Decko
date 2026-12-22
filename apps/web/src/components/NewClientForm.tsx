@@ -3,8 +3,8 @@ import { useState } from "react";
 import type { AgroClient, AgroProperty } from "../lib/agro";
 import { agro, currentPosition } from "../lib/agro";
 import { documentProblem, stripMask } from "../lib/documents";
-import { Button } from "./Button";
-import { TextField } from "./TextField";
+import { Button } from "@decko/ui";
+import { TextField } from "@decko/ui";
 
 interface ClientProps {
   onCreated: (client: AgroClient) => void;

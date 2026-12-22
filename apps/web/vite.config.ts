@@ -1,3 +1,5 @@
+import { fileURLToPath } from "node:url";
+
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 // De "vitest/config", e não de "vite": é a mesma função, com o bloco `test` tipado.
@@ -52,8 +54,31 @@ export default defineConfig({
       },
     }),
   ],
+  resolve: {
+    /* O kit base vive em packages/ui, fora da raiz deste app, porque agora tem dois
+     * consumidores — ver docs/adr/0028-painel-do-dono-em-app-proprio.md. Por apelido e
+     * nao por caminho relativo: o relativo muda com a profundidade da pasta de quem
+     * importa, e o mesmo botao apareceria com tres grafias diferentes no projeto. */
+    alias: {
+      "@decko/ui": fileURLToPath(new URL("../../packages/ui/src/index.ts", import.meta.url)),
+      /* O React tambem precisa de endereco escrito, e pela mesma razao que o TypeScript
+       * precisa no tsconfig: o empacotador resolve import subindo a partir da pasta do
+       * **arquivo**, e de packages/ui ele sobe ate a raiz do repositorio sem passar por
+       * apps/web/node_modules, que e onde o React esta.
+       *
+       * Isto e remendo, e a peca que falta e um workspace npm na raiz — com ele, o
+       * node_modules sobe para a raiz e os tres apelidos daqui e do tsconfig somem de
+       * uma vez. Nao foi feito junto de proposito: mexe no `npm ci` da esteira e na
+       * montagem da Vercel, que acabou de ser consertada, e isso merece mudanca propria. */
+      react: fileURLToPath(new URL("./node_modules/react", import.meta.url)),
+      "react-dom": fileURLToPath(new URL("./node_modules/react-dom", import.meta.url)),
+    },
+  },
   server: {
     port: 5173,
+    /* A guarda de arquivos do Vite recusa servir de fora da raiz do app, e o kit base
+     * esta fora dela. Listar aqui substitui o padrao, entao a raiz precisa vir junto. */
+    fs: { allow: ["./", "../../packages"] },
     proxy: {
       // Evita CORS em desenvolvimento e mantém o front chamando caminhos relativos,
       // que é como ele roda em produção atrás de um único domínio.

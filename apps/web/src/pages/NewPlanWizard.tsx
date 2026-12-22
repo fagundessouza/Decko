@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 
 import { NewClientForm, NewPropertyForm } from "../components/NewClientForm";
-import { Alert } from "../components/Alert";
+import { Alert } from "@decko/ui";
 import { Page, PageHeader } from "../components/AppShell";
-import { Select } from "../components/Select";
-import { TextField } from "../components/TextField";
+import { Select } from "@decko/ui";
+import { TextField } from "@decko/ui";
 import { Wizard } from "../components/Wizard";
 import type { AgroClient, AgroProperty, Plan } from "../lib/agro";
 import { todayLocal } from "../lib/format";

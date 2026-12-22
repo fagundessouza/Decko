@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { aplicarAtualizacao, EVENTO_ATUALIZACAO } from "../lib/pwa";
-import { Button } from "./Button";
+import { Button } from "@decko/ui";
 
 /* O aviso de que existe versão nova guardada, esperando para entrar.
  *

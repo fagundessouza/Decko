@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 
-import { Alert } from "../components/Alert";
+import { Alert } from "@decko/ui";
 import { Page, PageHeader } from "../components/AppShell";
-import { Button } from "../components/Button";
+import { Button } from "@decko/ui";
 import { PlanProducts } from "../components/PlanProducts";
-import { Select } from "../components/Select";
+import { Select } from "@decko/ui";
 import { SignaturePad } from "../components/SignaturePad";
-import { TextField } from "../components/TextField";
+import { TextField } from "@decko/ui";
 import { PAPEIS, agro, currentPosition } from "../lib/agro";
 import type { CroquiLido, PapelAssinatura, Plan, WeatherReading } from "../lib/agro";
 import { dateBr, nowLocalTime, num, periodoOfNow, todayLocal, ventoBr } from "../lib/format";

@@ -1,10 +1,10 @@
 import { useState } from "react";
 
-import { Alert } from "../components/Alert";
+import { Alert } from "@decko/ui";
 import { Page, PageHeader } from "../components/AppShell";
-import { Button } from "../components/Button";
-import { Card, CardBody } from "../components/Card";
-import { TextField } from "../components/TextField";
+import { Button } from "@decko/ui";
+import { Card, CardBody } from "@decko/ui";
+import { TextField } from "@decko/ui";
 import { equipe } from "../lib/api";
 
 interface Props {

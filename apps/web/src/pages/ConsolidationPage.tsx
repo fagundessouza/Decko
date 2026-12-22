@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 
-import { Alert } from "../components/Alert";
+import { Alert } from "@decko/ui";
 import { Page, PageHeader } from "../components/AppShell";
-import { Button } from "../components/Button";
-import { Select } from "../components/Select";
+import { Button } from "@decko/ui";
+import { Select } from "@decko/ui";
 import { agro } from "../lib/agro";
 import type { Consolidation } from "../lib/agro";
 import { dateBr, num } from "../lib/format";

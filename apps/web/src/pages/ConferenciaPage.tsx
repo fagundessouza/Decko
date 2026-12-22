@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 
-import { Alert } from "../components/Alert";
+import { Alert } from "@decko/ui";
 import { Page, PageHeader } from "../components/AppShell";
-import { Badge } from "../components/Badge";
-import { Card, CardBody, CardHeader, Row } from "../components/Card";
+import { Badge } from "@decko/ui";
+import { Card, CardBody, CardHeader, Row } from "@decko/ui";
 import { comercial } from "../lib/comercial";
 import type { Alertas } from "../lib/comercial";
 import { dateBr, num } from "../lib/format";

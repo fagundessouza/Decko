@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ApiError } from "../lib/api";
-import { Button } from "./Button";
+import { Button } from "@decko/ui";
 import { useAutorizacao } from "./Autorizacao";
 
 /* A liberação do supervisor, no balcão.

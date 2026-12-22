@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 
-import { Alert } from "../components/Alert";
-import { Button } from "../components/Button";
+import { Alert } from "@decko/ui";
+import { Button } from "@decko/ui";
 import { Checkbox } from "../components/Checkbox";
-import { TextField } from "../components/TextField";
+import { TextField } from "@decko/ui";
 import { brl } from "../lib/format";
 import { pdv } from "../lib/pdv";
 import type { ConfiguracaoPdv } from "../lib/pdv";

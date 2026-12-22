@@ -3,9 +3,9 @@ import { useEffect, useState } from "react";
 import { agro } from "../lib/agro";
 import type { PlanProduct, Prescription, Product } from "../lib/agro";
 import { dateBr, num, todayLocal } from "../lib/format";
-import { Button } from "./Button";
-import { Select } from "./Select";
-import { TextField } from "./TextField";
+import { Button } from "@decko/ui";
+import { Select } from "@decko/ui";
+import { TextField } from "@decko/ui";
 
 interface Props {
   planId: string;

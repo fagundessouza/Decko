@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { VALIDADE_DIAS } from "../lib/sessaoGuardada";
-import { Button } from "./Button";
+import { Button } from "@decko/ui";
 
 interface Props {
   /** Tenta restaurar a sessão de novo. */

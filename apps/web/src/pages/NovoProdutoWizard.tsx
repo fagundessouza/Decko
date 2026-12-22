@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 
-import { Alert } from "../components/Alert";
+import { Alert } from "@decko/ui";
 import { Page, PageHeader } from "../components/AppShell";
-import { Select } from "../components/Select";
-import { TextField } from "../components/TextField";
+import { Select } from "@decko/ui";
+import { TextField } from "@decko/ui";
 import { Wizard } from "../components/Wizard";
 import { comercial, describeUnidade } from "../lib/comercial";
 import { cestMask, ncmMask } from "../lib/format";

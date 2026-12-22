@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 
-import { Alert } from "../components/Alert";
+import { Alert } from "@decko/ui";
 import { Page, PageHeader } from "../components/AppShell";
-import { Button } from "../components/Button";
-import { TextField } from "../components/TextField";
+import { Button } from "@decko/ui";
+import { TextField } from "@decko/ui";
 import { tenant } from "../lib/api";
 import type { TenantProfile } from "../lib/api";
 import { documentProblem, formatCpfCnpj, stripMask } from "../lib/documents";
