@@ -7,9 +7,9 @@ import { Button } from "@decko/ui";
 import { Card, Row } from "@decko/ui";
 import type { Plan } from "../lib/agro";
 import { EVENTO_FILA } from "../lib/fila";
-import { dateBr, num } from "../lib/format";
+import { dateBr, num } from "@decko/base";
 import { listarPlanos } from "../lib/lavoura";
-import { session } from "../lib/session";
+import { session } from "@decko/base";
 
 interface Props {
   onOpen: (plan: Plan) => void;

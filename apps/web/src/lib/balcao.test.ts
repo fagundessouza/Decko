@@ -2,8 +2,8 @@ import "fake-indexeddb/auto";
 
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-import { ApiError, SemRedeError } from "./api";
-import type { Cliente } from "./clientes";
+import { ApiError, SemRedeError } from "@decko/base";
+import type { Cliente } from "@decko/base";
 import type { Produto } from "./comercial";
 import type { VendaDoAparelho } from "./balcao";
 
@@ -28,7 +28,7 @@ const { pdv } = await import("./pdv");
 const balcao = await import("./balcao");
 const { enviarPendentes } = await import("./sincronia");
 const { pendentes } = await import("./fila");
-const local = await import("./local");
+const local = await import("@decko/base/local");
 
 const EMPRESA = "loja-do-balcao";
 

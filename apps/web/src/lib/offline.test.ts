@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-import { restoreSession, SemRedeError } from "./api";
-import { session } from "./session";
+import { restoreSession, SemRedeError } from "@decko/base";
+import { session } from "@decko/base";
 
 /* Sem rede não é sessão inválida.
  *

@@ -2,8 +2,8 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 
-import type { EmpresaDaPlataforma } from "../lib/api";
-import type { Cliente } from "../lib/clientes";
+import type { EmpresaDaPlataforma } from "@decko/base";
+import type { Cliente } from "@decko/base";
 import { MeusClientesPage } from "./MeusClientesPage";
 
 /* A área de quem vende o Decko.
@@ -17,20 +17,21 @@ import { MeusClientesPage } from "./MeusClientesPage";
  * - e ligar o contato à empresa reenvia o cadastro **inteiro**, porque o `PUT` substitui:
  *   mandar só o vínculo apagaria documento, endereço e contato em silêncio. */
 
-vi.mock("../lib/api", () => ({
+/* Um `vi.mock` só, porque `plataforma` e `clientes` passaram a morar no mesmo módulo
+ * (`@decko/base`) em 22/12/2026. Eram dois arquivos e dois dublês; com dois `vi.mock` do
+ * mesmo caminho, o segundo substitui o primeiro em silêncio e metade do dublê some.
+ *
+ * O `comoEntrada` entra de verdade, e por isso o módulo original é espalhado antes: é ele
+ * que evita o apagão silencioso, e trocá-lo por um dublê deixaria o teste do corpo
+ * completo sem nada para provar. */
+vi.mock("@decko/base", async (original) => ({
+  ...(await original<typeof import("@decko/base")>()),
   authedJson: vi.fn(),
   plataforma: { empresas: vi.fn() },
-}));
-
-/* O `comoEntrada` entra de verdade: é ele que evita o apagão silencioso, e trocá-lo por
- * um dublê deixaria o teste do corpo completo sem nada para provar. */
-vi.mock("../lib/clientes", async (original) => ({
-  ...(await original<typeof import("../lib/clientes")>()),
   clientes: { listar: vi.fn(), atualizar: vi.fn() },
 }));
 
-const { plataforma } = await import("../lib/api");
-const { clientes } = await import("../lib/clientes");
+const { plataforma, clientes } = await import("@decko/base");
 
 const AGRODRONE: EmpresaDaPlataforma = {
   id: "t-agrodrone",

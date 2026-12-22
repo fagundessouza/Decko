@@ -8,7 +8,7 @@ import { Button } from "@decko/ui";
 import { Card, CardBody, Row } from "@decko/ui";
 import { compras } from "../lib/compras";
 import type { NotaResumo, StatusNota } from "../lib/compras";
-import { brl } from "../lib/format";
+import { brl } from "@decko/base";
 
 interface Props {
   /** Só quando a tela é própria. Embutida, quem fecha é o diálogo. */

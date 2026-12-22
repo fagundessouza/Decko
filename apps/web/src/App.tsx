@@ -6,8 +6,8 @@ import { Alert } from "@decko/ui";
 import { Card } from "@decko/ui";
 import { ModuleIcon } from "./components/ModuleIcon";
 import { ModuleTile } from "./components/ModuleTile";
-import { logout, renewSession, restoreSession, SemRedeError } from "./lib/api";
-import type { SessionInfo } from "./lib/api";
+import { logout, renewSession, restoreSession, SemRedeError } from "@decko/base";
+import type { SessionInfo } from "@decko/base";
 import { SemConexao } from "./components/SemConexao";
 import { enviarPendentes } from "./lib/sincronia";
 import { AtualizacaoDisponivel } from "./components/AtualizacaoDisponivel";
@@ -17,7 +17,7 @@ import type { Alertas, Produto } from "./lib/comercial";
 import { TrocarEmpresa } from "./components/TrocarEmpresa";
 import { LoginPage } from "./pages/LoginPage";
 import { SessaoDoAparelho } from "./components/SessaoDoAparelho";
-import * as sessaoGuardada from "./lib/sessaoGuardada";
+import * as sessaoGuardada from "@decko/base";
 
 /* Cada tela entra sob demanda, e não no pacote de abertura.
  *

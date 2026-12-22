@@ -11,7 +11,7 @@ import { Select } from "@decko/ui";
 import { TextField } from "@decko/ui";
 import { comercial, describeUnidade } from "../lib/comercial";
 import type { Lote, Movimento, Produto, Saldo, TipoMovimento, Unidade } from "../lib/comercial";
-import { cestMask, dateBr, ncmMask, num, todayLocal } from "../lib/format";
+import { cestMask, dateBr, ncmMask, num, todayLocal } from "@decko/base";
 
 interface Props {
   produto: Produto;

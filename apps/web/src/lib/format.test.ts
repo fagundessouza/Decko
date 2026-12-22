@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { brl, dateBr, cestMask, ncmMask, num, periodoOfNow, todayLocal, ventoBr } from "./format";
+import { brl, dateBr, cestMask, ncmMask, num, periodoOfNow, todayLocal, ventoBr } from "@decko/base";
 
 /* As funções de formatação.
  *

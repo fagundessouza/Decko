@@ -10,9 +10,15 @@ import { TrocarSenhaPage } from "./TrocarSenhaPage";
  * senha do operador, "quem fez" é sempre contestável e a trilha do caixa vira enfeite —
  * `docs/adr/0020-operador-supervisor-e-papeis.md`, decisão 6. */
 
-vi.mock("../lib/api", () => ({ equipe: { trocarSenha: vi.fn() } }));
+/* Espalha o módulo original antes de substituir: desde 22/12/2026 `@decko/base`
+ * reúne o que eram arquivos separados (`api`, `session`, `format`, `clientes`), e um
+ * dublê que troca o módulo inteiro apaga em silêncio tudo que ele não listar. */
+vi.mock("@decko/base", async (original) => ({
+  ...(await original<typeof import("@decko/base")>()),
+  equipe: { trocarSenha: vi.fn() },
+}));
 
-const { equipe } = await import("../lib/api");
+const { equipe } = await import("@decko/base");
 
 async function preencher(atual: string, nova: string, repetida: string) {
   const usuario = userEvent.setup();

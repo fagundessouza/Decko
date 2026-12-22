@@ -4,8 +4,8 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { SemRedeError } from "../lib/api";
-import type { Cliente } from "../lib/clientes";
+import { SemRedeError } from "@decko/base";
+import type { Cliente } from "@decko/base";
 import type { Produto } from "../lib/comercial";
 import type { Venda } from "../lib/pdv";
 import { PdvPage } from "./PdvPage";
@@ -59,7 +59,11 @@ vi.mock("../lib/comercial", () => ({
   comercial: { listProdutos: vi.fn() },
 }));
 
-vi.mock("../lib/clientes", () => ({
+/* Espalha o módulo original antes de substituir: desde 22/12/2026 `@decko/base`
+ * reúne o que eram arquivos separados (`api`, `session`, `format`, `clientes`), e um
+ * dublê que troca o módulo inteiro apaga em silêncio tudo que ele não listar. */
+vi.mock("@decko/base", async (original) => ({
+  ...(await original<typeof import("@decko/base")>()),
   clientes: { listar: vi.fn() },
 }));
 
@@ -69,11 +73,11 @@ vi.mock("../lib/financeiro", () => ({
 
 const { pdv } = await import("../lib/pdv");
 const { comercial } = await import("../lib/comercial");
-const { clientes } = await import("../lib/clientes");
+const { clientes } = await import("@decko/base");
 const { financeiro } = await import("../lib/financeiro");
-const local = await import("../lib/local");
+const local = await import("@decko/base/local");
 const balcao = await import("../lib/balcao");
-const { session } = await import("../lib/session");
+const { session } = await import("@decko/base");
 
 function umaVenda(sobre: Partial<Venda> = {}): Venda {
   return {
@@ -1118,7 +1122,7 @@ describe("PdvPage, sem rede", () => {
   });
 
   it("a venda que o servidor não aceitou fica à vista, com o motivo", async () => {
-    const { ApiError } = await import("../lib/api");
+    const { ApiError } = await import("@decko/base");
     const { enfileirar } = await import("../lib/fila");
     await enfileirar(EMPRESA, { id: "venda-recusada", acao: "venda.sincronizar", corpo: {} });
     vi.mocked(pdv.sincronizarVenda).mockRejectedValue(

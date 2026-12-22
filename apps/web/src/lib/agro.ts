@@ -1,4 +1,4 @@
-import { authedJson, authedRequest } from "./api";
+import { authedJson, authedRequest } from "@decko/base";
 
 export interface AgroClient {
   id: string;

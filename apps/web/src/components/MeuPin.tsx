@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { equipe } from "../lib/api";
+import { equipe } from "@decko/base";
 import { Alert } from "@decko/ui";
 import { Button } from "@decko/ui";
 import { Modal } from "@decko/ui";

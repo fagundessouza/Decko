@@ -2,7 +2,7 @@ import "fake-indexeddb/auto";
 
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-import type { SessionInfo } from "./api";
+import type { SessionInfo } from "@decko/base";
 
 /* A sessão guardada no aparelho, que abre o Decko sem rede.
  *
@@ -16,9 +16,9 @@ import type { SessionInfo } from "./api";
  * é cópia, é venda que aconteceu e ainda não subiu.
  */
 
-const { guardar, ler, esquecer, VALIDADE_DIAS } = await import("./sessaoGuardada");
-const { session } = await import("./session");
-const local = await import("./local");
+const { guardar, ler, esquecer, VALIDADE_DIAS } = await import("@decko/base");
+const { session } = await import("@decko/base");
+const local = await import("@decko/base/local");
 
 const EMPRESA = "fazenda-do-teste";
 

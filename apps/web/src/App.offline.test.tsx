@@ -11,14 +11,14 @@ import { beforeEach, expect, it, vi } from "vitest";
  * conclusão razoável é que o sistema quebrou. Pior ainda no campo, onde não há como
  * conseguir rede para responder ao formulário. */
 
-vi.mock("./lib/api", async (original) => ({
-  ...(await original<typeof import("./lib/api")>()),
+vi.mock("@decko/base", async (original) => ({
+  ...(await original<typeof import("@decko/base")>()),
   restoreSession: vi.fn(),
   renewSession: vi.fn(),
   logout: vi.fn(),
 }));
 
-const { restoreSession, SemRedeError } = await import("./lib/api");
+const { restoreSession, SemRedeError } = await import("@decko/base");
 const { default: App } = await import("./App");
 
 beforeEach(() => {
@@ -76,9 +76,9 @@ it("erro que não é de rede não vira 'Sem conexão'", async () => {
  * a lavoura e recarrega a página — até aqui ele batia em "Sem conexão", e a fila de
  * sincronização existia sem servir para nada, porque não havia como chegar até ela.
  */
-const { session } = await import("./lib/session");
-const sessaoGuardada = await import("./lib/sessaoGuardada");
-const local = await import("./lib/local");
+const { session } = await import("@decko/base");
+const sessaoGuardada = await import("@decko/base");
+const local = await import("@decko/base/local");
 
 const EMPRESA = "fazenda-do-arranque";
 

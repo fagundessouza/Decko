@@ -6,7 +6,7 @@ import { Badge } from "@decko/ui";
 import { Card, CardBody, CardHeader, Row } from "@decko/ui";
 import { comercial } from "../lib/comercial";
 import type { Alertas } from "../lib/comercial";
-import { dateBr, num } from "../lib/format";
+import { dateBr, num } from "@decko/base";
 
 interface Props {
   onBack: () => void;

@@ -1,8 +1,8 @@
 import { useState } from "react";
 
-import { switchCompany } from "../lib/api";
-import type { SessionInfo } from "../lib/api";
-import { session } from "../lib/session";
+import { switchCompany } from "@decko/base";
+import type { SessionInfo } from "@decko/base";
+import { session } from "@decko/base";
 import { Alert } from "@decko/ui";
 import { Button } from "@decko/ui";
 import { Modal } from "@decko/ui";

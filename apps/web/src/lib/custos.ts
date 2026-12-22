@@ -1,4 +1,4 @@
-import { authedJson } from "./api";
+import { authedJson } from "@decko/base";
 
 /** O que um centro custou no período, pelas duas fontes.
  *

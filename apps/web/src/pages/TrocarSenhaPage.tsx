@@ -5,7 +5,7 @@ import { Page, PageHeader } from "../components/AppShell";
 import { Button } from "@decko/ui";
 import { Card, CardBody } from "@decko/ui";
 import { TextField } from "@decko/ui";
-import { equipe } from "../lib/api";
+import { equipe } from "@decko/base";
 
 interface Props {
   /** Chamado depois da troca, para a aplicação reler a sessão e seguir. */

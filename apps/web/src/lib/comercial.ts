@@ -1,4 +1,4 @@
-import { authedJson } from "./api";
+import { authedJson } from "@decko/base";
 
 export interface Unidade {
   id: string;

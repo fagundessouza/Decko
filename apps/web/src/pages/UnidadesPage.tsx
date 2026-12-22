@@ -10,7 +10,7 @@ import { Select } from "@decko/ui";
 import { TextField } from "@decko/ui";
 import { comercial } from "../lib/comercial";
 import type { Unidade } from "../lib/comercial";
-import { num } from "../lib/format";
+import { num } from "@decko/base";
 
 interface Props {
   onBack: () => void;

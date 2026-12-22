@@ -1,7 +1,7 @@
-import { SemRedeError } from "./api";
+import { SemRedeError } from "@decko/base";
 import { agro, type AgroClient, type AgroProperty, type Plan } from "./agro";
 import { enfileirar, pendentes, type Pendente } from "./fila";
-import { gravarVarios, lerTodos, LocalIndisponivelError } from "./local";
+import { gravarVarios, lerTodos, LocalIndisponivelError } from "@decko/base/local";
 
 /* A pulverização com ou sem rede.
  *

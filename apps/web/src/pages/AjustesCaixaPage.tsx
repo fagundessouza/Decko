@@ -4,7 +4,7 @@ import { Alert } from "@decko/ui";
 import { Button } from "@decko/ui";
 import { Checkbox } from "../components/Checkbox";
 import { TextField } from "@decko/ui";
-import { brl } from "../lib/format";
+import { brl } from "@decko/base";
 import { pdv } from "../lib/pdv";
 import type { ConfiguracaoPdv } from "../lib/pdv";
 

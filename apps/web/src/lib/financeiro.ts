@@ -1,4 +1,4 @@
-import { authedJson } from "./api";
+import { authedJson } from "@decko/base";
 
 /** Um lugar de dinheiro: banco, chave Pix, ou a gaveta do caixa.
  *

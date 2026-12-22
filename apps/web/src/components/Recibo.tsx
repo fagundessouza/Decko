@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 
-import { tenant } from "../lib/api";
-import type { TenantProfile } from "../lib/api";
-import { brl, num } from "../lib/format";
+import { tenant } from "@decko/base";
+import type { TenantProfile } from "@decko/base";
+import { brl, num } from "@decko/base";
 import { FORMAS } from "../lib/pdv";
 import type { Venda } from "../lib/pdv";
-import { recibo as preferencia } from "../lib/session";
-import type { LarguraDoRecibo } from "../lib/session";
+import { recibo as preferencia } from "@decko/base";
+import type { LarguraDoRecibo } from "@decko/base";
 
 interface Props {
   venda: Venda;

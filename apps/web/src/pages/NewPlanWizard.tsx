@@ -7,9 +7,9 @@ import { Select } from "@decko/ui";
 import { TextField } from "@decko/ui";
 import { Wizard } from "../components/Wizard";
 import type { AgroClient, AgroProperty, Plan } from "../lib/agro";
-import { todayLocal } from "../lib/format";
+import { todayLocal } from "@decko/base";
 import { cadastros, salvarPlano } from "../lib/lavoura";
-import { session } from "../lib/session";
+import { session } from "@decko/base";
 
 const STEPS = ["Onde foi a aplicação", "O que foi aplicado", "Limites da aplicação"];
 

@@ -9,7 +9,7 @@ import { SignaturePad } from "../components/SignaturePad";
 import { TextField } from "@decko/ui";
 import { PAPEIS, agro, currentPosition } from "../lib/agro";
 import type { CroquiLido, PapelAssinatura, Plan, WeatherReading } from "../lib/agro";
-import { dateBr, nowLocalTime, num, periodoOfNow, todayLocal, ventoBr } from "../lib/format";
+import { dateBr, nowLocalTime, num, periodoOfNow, todayLocal, ventoBr } from "@decko/base";
 
 const PERIODOS = [
   { value: "matutino", label: "Manhã" },

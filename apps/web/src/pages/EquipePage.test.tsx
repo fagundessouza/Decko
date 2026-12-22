@@ -2,7 +2,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { Membro, Papel } from "../lib/api";
+import type { Membro, Papel } from "@decko/base";
 import { EquipePage } from "./EquipePage";
 
 /* A equipe da loja.
@@ -15,7 +15,11 @@ import { EquipePage } from "./EquipePage";
  * - ninguém mexe nos próprios papéis nem desliga o próprio acesso, porque quem fizesse
  *   isso ficaria trancado do lado de fora da própria empresa. */
 
-vi.mock("../lib/api", () => ({
+/* Espalha o módulo original antes de substituir: desde 22/12/2026 `@decko/base`
+ * reúne o que eram arquivos separados (`api`, `session`, `format`, `clientes`), e um
+ * dublê que troca o módulo inteiro apaga em silêncio tudo que ele não listar. */
+vi.mock("@decko/base", async (original) => ({
+  ...(await original<typeof import("@decko/base")>()),
   equipe: {
     listar: vi.fn(),
     papeis: vi.fn(),
@@ -31,7 +35,7 @@ vi.mock("../lib/api", () => ({
   },
 }));
 
-const { equipe } = await import("../lib/api");
+const { equipe } = await import("@decko/base");
 
 const EU = "u-dono";
 

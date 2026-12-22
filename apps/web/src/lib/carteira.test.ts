@@ -2,7 +2,7 @@ import "fake-indexeddb/auto";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { ApiError, SemRedeError } from "./api";
+import { ApiError, SemRedeError } from "@decko/base";
 
 /* A carteira de clientes sem rede.
  *
@@ -15,18 +15,18 @@ import { ApiError, SemRedeError } from "./api";
  * sumir da fila fingindo que entrou.
  */
 
-vi.mock("./clientes", async (original) => ({
-  ...(await original<typeof import("./clientes")>()),
+vi.mock("@decko/base", async (original) => ({
+  ...(await original<typeof import("@decko/base")>()),
   clientes: { listar: vi.fn(), criar: vi.fn(), atualizar: vi.fn() },
 }));
 
-const { clientes } = await import("./clientes");
+const { clientes } = await import("@decko/base");
 const { listar, salvar } = await import("./carteira");
 // Quem esvazia a fila agora é `sincronia`: ela guarda cadastro e venda juntos, e a rota
 // por ação vive lá — ver `apps/web/src/lib/sincronia.ts`.
 const { enviarPendentes } = await import("./sincronia");
 const { pendentes } = await import("./fila");
-const local = await import("./local");
+const local = await import("@decko/base/local");
 
 const EMPRESA = "loja-de-teste";
 

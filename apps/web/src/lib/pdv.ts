@@ -1,4 +1,4 @@
-import { authedJson } from "./api";
+import { authedJson } from "@decko/base";
 import type { Produto } from "./comercial";
 
 /** Quem está liberando, e a senha dele.

@@ -5,9 +5,9 @@ import { Alert } from "@decko/ui";
 import { Button } from "@decko/ui";
 import { TextField } from "@decko/ui";
 import { ThemeToggle } from "../components/ThemeToggle";
-import { login } from "../lib/api";
-import type { SessionInfo } from "../lib/api";
-import { session } from "../lib/session";
+import { login } from "@decko/base";
+import type { SessionInfo } from "@decko/base";
+import { session } from "@decko/base";
 
 interface Props {
   onSignedIn: (info: SessionInfo) => void;

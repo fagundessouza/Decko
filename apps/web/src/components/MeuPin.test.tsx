@@ -10,9 +10,15 @@ import { MeuPin } from "./MeuPin";
  * deixado aberto no balcão permitiria a qualquer um gravar um PIN próprio na conta alheia
  * e voltar nela quando quisesse — `docs/adr/0020-operador-supervisor-e-papeis.md`. */
 
-vi.mock("../lib/api", () => ({ equipe: { definirPin: vi.fn() } }));
+/* Espalha o módulo original antes de substituir: desde 22/12/2026 `@decko/base`
+ * reúne o que eram arquivos separados (`api`, `session`, `format`, `clientes`), e um
+ * dublê que troca o módulo inteiro apaga em silêncio tudo que ele não listar. */
+vi.mock("@decko/base", async (original) => ({
+  ...(await original<typeof import("@decko/base")>()),
+  equipe: { definirPin: vi.fn() },
+}));
 
-const { equipe } = await import("../lib/api");
+const { equipe } = await import("@decko/base");
 
 async function preencher(senha: string, pin: string, repetido: string) {
   const usuario = userEvent.setup();

@@ -5,7 +5,7 @@ import { registerSW } from "virtual:pwa-register";
 
 import App from "./App";
 import { anunciarAtualizacao } from "./lib/pwa";
-import { recibo, theme } from "./lib/session";
+import { recibo, theme } from "@decko/base";
 import "./styles.css";
 
 /* Guarda o pacote no aparelho, para o Decko abrir sem rede.

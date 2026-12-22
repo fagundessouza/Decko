@@ -1,4 +1,4 @@
-import type { Cliente } from "./clientes";
+import type { Cliente } from "@decko/base";
 import type { Produto } from "./comercial";
 import {
   CASAS_PRECO,
@@ -11,7 +11,7 @@ import {
   totalDaLinha,
 } from "./dinheiro";
 import { enfileirar, pendentes, type Pendente } from "./fila";
-import { apagar, gravar, ler, lerTodos, LocalIndisponivelError } from "./local";
+import { apagar, gravar, ler, lerTodos, LocalIndisponivelError } from "@decko/base/local";
 import type {
   ConfiguracaoPdv,
   FormaPagamento,

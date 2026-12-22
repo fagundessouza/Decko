@@ -61,6 +61,12 @@ export default defineConfig({
      * importa, e o mesmo botao apareceria com tres grafias diferentes no projeto. */
     alias: {
       "@decko/ui": fileURLToPath(new URL("../../packages/ui/src/index.ts", import.meta.url)),
+      "@decko/base/local": fileURLToPath(
+        new URL("../../packages/base/src/local.ts", import.meta.url),
+      ),
+      "@decko/base": fileURLToPath(
+        new URL("../../packages/base/src/index.ts", import.meta.url),
+      ),
       /* O React tambem precisa de endereco escrito, e pela mesma razao que o TypeScript
        * precisa no tsconfig: o empacotador resolve import subindo a partir da pasta do
        * **arquivo**, e de packages/ui ele sobe ate a raiz do repositorio sem passar por
@@ -101,6 +107,10 @@ export default defineConfig({
     // o jsdom representa fielmente. Navegador de verdade custa minutos na esteira e se
     // paga quando houver afirmação sobre pintura — hoje não há.
     environment: "jsdom",
+    /* So `src`. O teste de sessao guardada ficou aqui de proposito, mesmo com o codigo
+     * que ele exercita morando em packages/base: ele usa a fila de envio, que e do app do
+     * cliente e so dele. Teste em packages/ volta a fazer sentido quando houver um que
+     * nao dependa de nada daqui. */
     include: ["src/**/*.test.{ts,tsx}"],
     setupFiles: ["src/setupTests.ts"],
     /* O produto é brasileiro e as datas são lidas por quem está no Brasil. Sem fixar o

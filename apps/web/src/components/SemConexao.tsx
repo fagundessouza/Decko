@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { VALIDADE_DIAS } from "../lib/sessaoGuardada";
+import { VALIDADE_DIAS } from "@decko/base";
 import { Button } from "@decko/ui";
 
 interface Props {

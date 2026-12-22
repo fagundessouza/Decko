@@ -1,5 +1,5 @@
-import { ApiError, SemRedeError } from "./api";
-import { apagar, gravar, lerTodos, type Armazem } from "./local";
+import { ApiError, SemRedeError } from "@decko/base";
+import { apagar, gravar, lerTodos, type Armazem } from "@decko/base/local";
 
 /* A fila de escritas que ainda não chegaram ao servidor.
  *

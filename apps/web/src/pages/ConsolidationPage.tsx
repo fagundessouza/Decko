@@ -6,7 +6,7 @@ import { Button } from "@decko/ui";
 import { Select } from "@decko/ui";
 import { agro } from "../lib/agro";
 import type { Consolidation } from "../lib/agro";
-import { dateBr, num } from "../lib/format";
+import { dateBr, num } from "@decko/base";
 
 const MESES = [
   "Janeiro",

@@ -5,7 +5,7 @@ import { Page, PageHeader } from "../components/AppShell";
 import { Button } from "@decko/ui";
 import { Card, CardBody, CardHeader } from "@decko/ui";
 import { TextField } from "@decko/ui";
-import { brl, num, todayLocal } from "../lib/format";
+import { brl, num, todayLocal } from "@decko/base";
 import { FORMAS, pdv } from "../lib/pdv";
 import type { Conferencia } from "../lib/pdv";
 

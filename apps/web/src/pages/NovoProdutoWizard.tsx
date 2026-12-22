@@ -6,7 +6,7 @@ import { Select } from "@decko/ui";
 import { TextField } from "@decko/ui";
 import { Wizard } from "../components/Wizard";
 import { comercial, describeUnidade } from "../lib/comercial";
-import { cestMask, ncmMask } from "../lib/format";
+import { cestMask, ncmMask } from "@decko/base";
 import type { Categoria, Produto, Unidade } from "../lib/comercial";
 
 const STEPS = ["O que é o produto", "Como você conta", "Preço e controle"];

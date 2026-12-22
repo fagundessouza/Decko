@@ -23,7 +23,7 @@ import type {
   VooDoRegistro,
   VooRegistrado,
 } from "../lib/agro";
-import { dateBr, num } from "../lib/format";
+import { dateBr, num } from "@decko/base";
 
 interface Props {
   onBack: () => void;

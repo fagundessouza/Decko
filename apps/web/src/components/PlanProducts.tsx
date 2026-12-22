@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 import { agro } from "../lib/agro";
 import type { PlanProduct, Prescription, Product } from "../lib/agro";
-import { dateBr, num, todayLocal } from "../lib/format";
+import { dateBr, num, todayLocal } from "@decko/base";
 import { Button } from "@decko/ui";
 import { Select } from "@decko/ui";
 import { TextField } from "@decko/ui";

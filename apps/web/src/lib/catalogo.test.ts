@@ -2,7 +2,7 @@ import "fake-indexeddb/auto";
 
 import { beforeEach, afterEach, expect, it, vi } from "vitest";
 
-import { SemRedeError } from "./api";
+import { SemRedeError } from "@decko/base";
 
 /* O catálogo guardado no aparelho.
  *
@@ -24,7 +24,7 @@ vi.mock("./pdv", async (original) => ({
 const { comercial } = await import("./comercial");
 const { pdv } = await import("./pdv");
 const { atualizar, procurar } = await import("./catalogo");
-const local = await import("./local");
+const local = await import("@decko/base/local");
 
 const EMPRESA = "loja-do-catalogo";
 

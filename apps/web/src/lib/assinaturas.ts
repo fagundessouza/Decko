@@ -1,4 +1,4 @@
-import { authedJson } from "./api";
+import { authedJson } from "@decko/base";
 
 /** O que a assinatura permite hoje. Vem derivado do servidor, nunca de coluna. */
 export type Acesso = "em_dia" | "em_aviso" | "bloqueada";

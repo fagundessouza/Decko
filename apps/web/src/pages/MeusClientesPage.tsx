@@ -7,11 +7,11 @@ import { Button } from "@decko/ui";
 import { Card, CardBody, Row } from "@decko/ui";
 import { Modal } from "@decko/ui";
 import { Select } from "@decko/ui";
-import { plataforma } from "../lib/api";
-import type { EmpresaDaPlataforma } from "../lib/api";
-import { clientes, comoEntrada } from "../lib/clientes";
-import type { Cliente } from "../lib/clientes";
-import { dateBr } from "../lib/format";
+import { plataforma } from "@decko/base";
+import type { EmpresaDaPlataforma } from "@decko/base";
+import { clientes, comoEntrada } from "@decko/base";
+import type { Cliente } from "@decko/base";
+import { dateBr } from "@decko/base";
 
 interface Props {
   onBack: () => void;

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
-import { entrarPorPin, operadores } from "../lib/api";
-import type { Operador, SessionInfo } from "../lib/api";
+import { entrarPorPin, operadores } from "@decko/base";
+import type { Operador, SessionInfo } from "@decko/base";
 import { Alert } from "@decko/ui";
 import { Button } from "@decko/ui";
 import { Modal } from "@decko/ui";

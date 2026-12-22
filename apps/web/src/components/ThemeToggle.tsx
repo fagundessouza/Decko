@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
-import { theme } from "../lib/session";
-import type { Theme } from "../lib/session";
+import { theme } from "@decko/base";
+import type { Theme } from "@decko/base";
 
 interface Props {
   /** Variante para a navegação escura, onde o contraste é invertido. */

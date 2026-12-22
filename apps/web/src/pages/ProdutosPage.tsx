@@ -7,7 +7,7 @@ import { Modal } from "@decko/ui";
 import { Card, Row } from "@decko/ui";
 import { comercial } from "../lib/comercial";
 import type { Produto, Unidade } from "../lib/comercial";
-import { ncmMask, num } from "../lib/format";
+import { ncmMask, num } from "@decko/base";
 
 const NotasPage = lazy(() =>
   import("./NotasPage").then((m) => ({ default: m.NotasPage })),

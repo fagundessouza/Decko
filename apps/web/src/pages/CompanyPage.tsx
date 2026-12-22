@@ -4,8 +4,8 @@ import { Alert } from "@decko/ui";
 import { Page, PageHeader } from "../components/AppShell";
 import { Button } from "@decko/ui";
 import { TextField } from "@decko/ui";
-import { tenant } from "../lib/api";
-import type { TenantProfile } from "../lib/api";
+import { tenant } from "@decko/base";
+import type { TenantProfile } from "@decko/base";
 import { documentProblem, formatCpfCnpj, stripMask } from "../lib/documents";
 
 interface Props {

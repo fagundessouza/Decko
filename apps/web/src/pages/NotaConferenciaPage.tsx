@@ -10,7 +10,7 @@ import { comercial, describeUnidade } from "../lib/comercial";
 import type { Unidade } from "../lib/comercial";
 import { compras, explicarVinculo } from "../lib/compras";
 import type { Candidato, Nota, NotaItem } from "../lib/compras";
-import { brl, ncmMask, num } from "../lib/format";
+import { brl, ncmMask, num } from "@decko/base";
 
 interface Props {
   notaId: string;

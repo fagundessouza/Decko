@@ -19,7 +19,7 @@ import { Modal } from "@decko/ui";
 import { Select } from "@decko/ui";
 import { LarguraDoPapel, Recibo } from "../components/Recibo";
 import { TextField } from "@decko/ui";
-import type { Cliente } from "../lib/clientes";
+import type { Cliente } from "@decko/base";
 import { listar as listarCarteira } from "../lib/carteira";
 import * as balcao from "../lib/balcao";
 import { EVENTO_FILA, type Pendente } from "../lib/fila";
@@ -27,11 +27,11 @@ import { enviarPendentes } from "../lib/sincronia";
 import { financeiro } from "../lib/financeiro";
 import type { Conta } from "../lib/financeiro";
 import type { Produto } from "../lib/comercial";
-import { brl, num } from "../lib/format";
+import { brl, num } from "@decko/base";
 import { FORMAS, pdv } from "../lib/pdv";
 import * as catalogo from "../lib/catalogo";
-import { session } from "../lib/session";
-import { SemRedeError, type SessionInfo } from "../lib/api";
+import { session } from "@decko/base";
+import { SemRedeError, type SessionInfo } from "@decko/base";
 import type {
   ConfiguracaoPdv,
   Credencial,

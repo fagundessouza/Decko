@@ -11,12 +11,16 @@ import { TrocarOperador } from "./TrocarOperador";
  * conta de ninguém, e o nome que ficou escolhido de uma troca anterior não pode vencer
  * o cartão que acabou de ser passado. */
 
-vi.mock("../lib/api", () => ({
+/* Espalha o módulo original antes de substituir: desde 22/12/2026 `@decko/base`
+ * reúne o que eram arquivos separados (`api`, `session`, `format`, `clientes`), e um
+ * dublê que troca o módulo inteiro apaga em silêncio tudo que ele não listar. */
+vi.mock("@decko/base", async (original) => ({
+  ...(await original<typeof import("@decko/base")>()),
   operadores: vi.fn(),
   entrarPorPin: vi.fn(),
 }));
 
-const { operadores, entrarPorPin } = await import("../lib/api");
+const { operadores, entrarPorPin } = await import("@decko/base");
 
 const SESSAO = { user: { full_name: "Maria Operadora" } } as never;
 

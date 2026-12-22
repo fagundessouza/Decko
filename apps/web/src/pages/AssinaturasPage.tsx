@@ -10,9 +10,9 @@ import { Select } from "@decko/ui";
 import { TextField } from "@decko/ui";
 import { assinaturas } from "../lib/assinaturas";
 import type { Acesso, Assinatura, Cobranca, Plano } from "../lib/assinaturas";
-import { clientes } from "../lib/clientes";
-import type { Cliente } from "../lib/clientes";
-import { brl } from "../lib/format";
+import { clientes } from "@decko/base";
+import type { Cliente } from "@decko/base";
+import { brl } from "@decko/base";
 
 interface Props {
   onBack: () => void;

@@ -9,6 +9,8 @@
     // da pasta deste tsconfig.
     "paths": {
       "@decko/ui": ["../../packages/ui/src/index.ts"],
+      "@decko/base": ["../../packages/base/src/index.ts"],
+      "@decko/base/local": ["../../packages/base/src/local.ts"],
       // O kit base mora fora de apps/web, e o TypeScript procura tipos subindo a partir
       // da pasta do **arquivo**: de packages/ui ele sobe ate a raiz do repositorio sem
       // passar por apps/web/node_modules, que e onde o React esta instalado. Aponta para

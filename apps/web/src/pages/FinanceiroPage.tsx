@@ -16,7 +16,7 @@ import type {
   ConsumoBody,
   CustoDoCentro,
 } from "../lib/custos";
-import { brl, dateBr, num, todayLocal } from "../lib/format";
+import { brl, dateBr, num, todayLocal } from "@decko/base";
 import { financeiro } from "../lib/financeiro";
 import type {
   CentroDeCusto,

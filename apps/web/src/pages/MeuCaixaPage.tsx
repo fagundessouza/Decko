@@ -9,7 +9,7 @@ import { Card, CardBody, CardHeader } from "@decko/ui";
 import { Modal } from "@decko/ui";
 import { Select } from "@decko/ui";
 import { TextField } from "@decko/ui";
-import { brl } from "../lib/format";
+import { brl } from "@decko/base";
 import { pdv } from "../lib/pdv";
 import type { Caixa, Credencial, TipoMovimentoCaixa } from "../lib/pdv";
 

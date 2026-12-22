@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 
-import { ApiError } from "../lib/api";
+import { ApiError } from "@decko/base";
 import { pdv } from "../lib/pdv";
 import type { Autorizador, Credencial } from "../lib/pdv";
 import { Alert } from "@decko/ui";

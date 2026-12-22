@@ -1,6 +1,6 @@
-import { SemRedeError } from "./api";
+import { SemRedeError } from "@decko/base";
 import { comercial, type Produto } from "./comercial";
-import { gravarVarios, lerTodos, LocalIndisponivelError } from "./local";
+import { gravarVarios, lerTodos, LocalIndisponivelError } from "@decko/base/local";
 import { pdv } from "./pdv";
 
 /* O catálogo que o aparelho guarda para o balcão não parar.

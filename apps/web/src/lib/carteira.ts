@@ -1,7 +1,7 @@
-import { SemRedeError } from "./api";
-import { clientes, type Cliente, type ClienteIn } from "./clientes";
+import { SemRedeError } from "@decko/base";
+import { clientes, type Cliente, type ClienteIn } from "@decko/base";
 import { enfileirar, pendentes, type Pendente } from "./fila";
-import { gravar, gravarVarios, lerTodos, LocalIndisponivelError } from "./local";
+import { gravar, gravarVarios, lerTodos, LocalIndisponivelError } from "@decko/base/local";
 
 /* A carteira de clientes, com ou sem rede.
  *

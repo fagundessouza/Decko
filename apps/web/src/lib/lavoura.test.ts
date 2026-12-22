@@ -2,7 +2,7 @@ import "fake-indexeddb/auto";
 
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-import { ApiError, SemRedeError } from "./api";
+import { ApiError, SemRedeError } from "@decko/base";
 import type { PlanoNovo } from "./lavoura";
 
 /* O planejamento operacional preenchido na lavoura.
@@ -29,7 +29,7 @@ vi.mock("./agro", async (original) => ({
 const { agro } = await import("./agro");
 const lavoura = await import("./lavoura");
 const { enviarPendentes } = await import("./sincronia");
-const local = await import("./local");
+const local = await import("@decko/base/local");
 
 const EMPRESA = "pulverizacao-do-teste";
 

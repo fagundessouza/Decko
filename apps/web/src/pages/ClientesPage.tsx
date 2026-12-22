@@ -8,11 +8,11 @@ import { Card, CardBody, Row } from "@decko/ui";
 import { Modal } from "@decko/ui";
 import { Select } from "@decko/ui";
 import { TextField } from "@decko/ui";
-import { clientes } from "../lib/clientes";
-import type { Cliente, ClienteIn, TipoPessoa } from "../lib/clientes";
+import { clientes } from "@decko/base";
+import type { Cliente, ClienteIn, TipoPessoa } from "@decko/base";
 import { listar as listarCarteira, salvar as salvarNaCarteira } from "../lib/carteira";
 import { EVENTO_FILA } from "../lib/fila";
-import { session } from "../lib/session";
+import { session } from "@decko/base";
 import { formatCpfCnpj } from "../lib/documents";
 
 interface Props {

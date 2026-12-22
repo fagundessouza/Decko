@@ -8,8 +8,8 @@ import { Card, CardBody, CardHeader } from "@decko/ui";
 import { Modal } from "@decko/ui";
 import { Select } from "@decko/ui";
 import { TextField } from "@decko/ui";
-import { equipe } from "../lib/api";
-import type { Membro, Papel } from "../lib/api";
+import { equipe } from "@decko/base";
+import type { Membro, Papel } from "@decko/base";
 
 interface Props {
   onBack: () => void;

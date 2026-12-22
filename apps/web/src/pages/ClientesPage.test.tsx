@@ -2,7 +2,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 
-import type { Cliente } from "../lib/clientes";
+import type { Cliente } from "@decko/base";
 import { ClientesPage } from "./ClientesPage";
 
 /* A carteira de clientes.
@@ -14,8 +14,8 @@ import { ClientesPage } from "./ClientesPage";
  * o sintoma apareceria semanas depois, na cobrança. Ver
  * docs/adr/0021-nivel-de-plataforma.md, decisão 4. */
 
-vi.mock("../lib/clientes", async (original) => ({
-  ...(await original<typeof import("../lib/clientes")>()),
+vi.mock("@decko/base", async (original) => ({
+  ...(await original<typeof import("@decko/base")>()),
   clientes: {
     listar: vi.fn(),
     criar: vi.fn(),
@@ -25,7 +25,7 @@ vi.mock("../lib/clientes", async (original) => ({
   },
 }));
 
-const { clientes } = await import("../lib/clientes");
+const { clientes } = await import("@decko/base");
 
 const AGRODRONE: Cliente = {
   id: "c-agrodrone",
