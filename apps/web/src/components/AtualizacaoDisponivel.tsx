@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { aplicarAtualizacao, EVENTO_ATUALIZACAO } from "../lib/pwa";
+import { aplicarAtualizacao, EVENTO_ATUALIZACAO, haAtualizacaoEsperando } from "../lib/pwa";
 import { Button } from "@decko/ui";
 
 /* O aviso de que existe versão nova guardada, esperando para entrar.
@@ -12,7 +12,10 @@ import { Button } from "@decko/ui";
  * Então o sistema avisa e espera. Fica discreto, no rodapé, e não interrompe nada: quem
  * está vendendo termina a venda e atualiza depois. */
 export function AtualizacaoDisponivel() {
-  const [tem, setTem] = useState(false);
+  /* Pergunta em vez de assumir que não há. O anúncio pode ter saído antes desta montagem
+   * — ver `haAtualizacaoEsperando` em `lib/pwa.ts`. Escutar o evento sozinho perdia o
+   * aviso justamente no caso mais comum: abrir o aplicativo já com versão guardada. */
+  const [tem, setTem] = useState(haAtualizacaoEsperando);
   const [aplicando, setAplicando] = useState(false);
 
   useEffect(() => {

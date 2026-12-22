@@ -12,10 +12,25 @@
 export const EVENTO_ATUALIZACAO = "decko:atualizacao-disponivel";
 
 let aplicar: ((recarregar?: boolean) => Promise<void>) | null = null;
+let esperando = false;
+
+/* Existe versão esperando? Pergunta-se isto na montagem, além de escutar o evento.
+ *
+ * O registro acontece no `main.tsx`, ao avaliar o módulo — antes de `createRoot` montar
+ * qualquer componente. Quando o aparelho já tinha versão nova guardada de uma visita
+ * anterior, o aviso sai nesse instante, com a tela ainda vazia, e um evento sem estado
+ * não deixa rastro: quem monta depois nunca fica sabendo. O resultado era a pessoa rodar
+ * a versão antiga indefinidamente, sem nada na tela dizendo que havia outra pronta.
+ *
+ * Visto em produção em 22/12/2026, com um service worker em `waiting` e nenhum aviso. */
+export function haAtualizacaoEsperando(): boolean {
+  return esperando;
+}
 
 /** Guarda a função que troca a versão, e avisa a interface que existe uma esperando. */
 export function anunciarAtualizacao(trocar: (recarregar?: boolean) => Promise<void>): void {
   aplicar = trocar;
+  esperando = true;
   window.dispatchEvent(new CustomEvent(EVENTO_ATUALIZACAO));
 }
 
