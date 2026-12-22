@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 
-import { AppShell, Page, PageHeader } from "./components/AppShell";
+import { Page, PageHeader } from "@decko/ui";
+import { AppShell } from "./components/AppShell";
 import type { NavItem } from "./components/AppShell";
 import { Alert } from "@decko/ui";
 import { Card } from "@decko/ui";
@@ -33,9 +34,6 @@ import * as sessaoGuardada from "@decko/base";
 const AplicativosPage = lazy(() =>
   import("./pages/AplicativosPage").then((m) => ({ default: m.AplicativosPage })),
 );
-const AssinaturasPage = lazy(() =>
-  import("./pages/AssinaturasPage").then((m) => ({ default: m.AssinaturasPage })),
-);
 const EquipePage = lazy(() =>
   import("./pages/EquipePage").then((m) => ({ default: m.EquipePage })),
 );
@@ -59,9 +57,6 @@ const ConferenciaPage = lazy(() =>
 );
 const ConsolidationPage = lazy(() =>
   import("./pages/ConsolidationPage").then((m) => ({ default: m.ConsolidationPage })),
-);
-const MeusClientesPage = lazy(() =>
-  import("./pages/MeusClientesPage").then((m) => ({ default: m.MeusClientesPage })),
 );
 const NewPlanWizard = lazy(() =>
   import("./pages/NewPlanWizard").then((m) => ({ default: m.NewPlanWizard })),
@@ -117,8 +112,6 @@ type View =
   | { name: "pdv" }
   | { name: "clientes" }
   | { name: "financeiro" }
-  | { name: "assinaturas" }
-  | { name: "meusClientes" }
   | { name: "nota"; notaId: string }
   | { name: "produtos" }
   | { name: "equipe" }
@@ -141,8 +134,6 @@ const SECTION: Record<View["name"], string> = {
   pdv: "pdv",
   clientes: "clientes",
   financeiro: "financeiro",
-  assinaturas: "assinaturas",
-  meusClientes: "meusClientes",
   // Conferir uma nota é trabalho de produtos: é de lá que se chega e para lá se volta.
   nota: "produtos",
   produtos: "comercial",
@@ -300,7 +291,6 @@ export default function App() {
   const hasClientes = info.active_modules.includes("clientes");
   const hasFinanceiro = info.active_modules.includes("financeiro");
   const hasCustos = info.active_modules.includes("custos");
-  const hasAssinaturas = info.active_modules.includes("assinaturas");
   const canEditCompany = info.permissions.includes("core.tenant.update");
   const canInstall = info.permissions.includes("core.module.activate");
   const canReadAudit = info.permissions.includes("core.audit.read");
@@ -442,25 +432,12 @@ export default function App() {
       onSelect: () => setView({ name: "financeiro" }),
     });
   }
-  if (hasAssinaturas) {
-    items.push({
-      key: "assinaturas",
-      label: "Assinaturas",
-      icon: <ModuleIcon name="card" size={22} />,
-      onSelect: () => setView({ name: "assinaturas" }),
-    });
-  }
-  /* A área de quem vende o Decko. Não vem de módulo contratado nem de permissão de
-   * empresa: é marca de pessoa, posta pela linha de comando do servidor. Nenhum papel a
-   * concede — ver docs/adr/0021-nivel-de-plataforma.md, decisão 1. */
-  if (info.is_platform_admin) {
-    items.push({
-      key: "meusClientes",
-      label: "Meus clientes",
-      icon: <ModuleIcon name="store" size={22} />,
-      onSelect: () => setView({ name: "meusClientes" }),
-    });
-  }
+  /* Aqui havia a area de quem **vende** o Decko: "Assinaturas" e "Meus clientes". Elas
+   * saíram para `apps/admin` em 22/12/2026 — ver
+   * docs/adr/0028-painel-do-dono-em-app-proprio.md.
+   *
+   * `info.is_platform_admin` continua chegando do servidor e não é lido aqui de
+   * propósito: quem o consome agora é o outro aplicativo. */
   if (hasComercial) {
     items.push({
       key: "comercial",
@@ -636,14 +613,6 @@ export default function App() {
       {view.name === "financeiro" && (
         <FinanceiroPage temCustos={hasCustos} onBack={() => setView({ name: "home" })} />
       )}
-      {view.name === "assinaturas" && (
-        <AssinaturasPage onBack={() => setView({ name: "home" })} />
-      )}
-
-      {view.name === "meusClientes" && (
-        <MeusClientesPage onBack={() => setView({ name: "home" })} />
-      )}
-
       {/* A lista de notas virou operação sobreposta em "Produtos e estoque". A conferência
           continua tela inteira: casar item por item com o catálogo é trabalho longo, e
           voltar dela é voltar para os produtos, de onde se veio. */}

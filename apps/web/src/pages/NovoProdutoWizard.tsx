@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { Alert } from "@decko/ui";
-import { Page, PageHeader } from "../components/AppShell";
+import { Page, PageHeader } from "@decko/ui";
 import { Select } from "@decko/ui";
 import { TextField } from "@decko/ui";
 import { Wizard } from "../components/Wizard";

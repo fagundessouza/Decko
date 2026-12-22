@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { Alert } from "@decko/ui";
-import { Page, PageHeader } from "../components/AppShell";
+import { Page, PageHeader } from "@decko/ui";
 import { Button } from "@decko/ui";
 import { PlanProducts } from "../components/PlanProducts";
 import { Select } from "@decko/ui";

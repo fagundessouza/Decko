@@ -1,0 +1,40 @@
+{
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
+    "target": "es2023",
+    "lib": ["ES2023", "DOM"],
+    "module": "esnext",
+    "types": ["vite/client"],
+    // Sem `baseUrl`: o TypeScript 7 o removeu, e `paths` passou a resolver a partir
+    // da pasta deste tsconfig.
+    "paths": {
+      "@decko/ui": ["../../packages/ui/src/index.ts"],
+      "@decko/base": ["../../packages/base/src/index.ts"],
+      "@decko/base/local": ["../../packages/base/src/local.ts"],
+      // O kit base mora fora deste app, e o TypeScript procura tipos subindo a partir
+      // da pasta do **arquivo**: de packages/ui ele sobe ate a raiz do repositorio sem
+      // passar por apps/admin/node_modules, que e onde o React esta instalado. Aponta para
+      // os tipos, e nao para o JS — quem resolve o React em tempo de execucao e o Vite,
+      // a partir da raiz do app. Sai daqui no dia em que houver workspace npm na raiz.
+      "react": ["./node_modules/@types/react"],
+      "react/jsx-runtime": ["./node_modules/@types/react/jsx-runtime"]
+    },
+    "allowArbitraryExtensions": true,
+    "skipLibCheck": true,
+
+    /* Bundler mode */
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "jsx": "react-jsx",
+
+    /* Linting */
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "erasableSyntaxOnly": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": ["src"]
+}

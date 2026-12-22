@@ -11,7 +11,7 @@ import { Alert } from "@decko/ui";
 import { useAutorizacao } from "../components/Autorizacao";
 import { MeuPin } from "../components/MeuPin";
 import { TrocarOperador } from "../components/TrocarOperador";
-import { Page, PageHeader } from "../components/AppShell";
+import { Page, PageHeader } from "@decko/ui";
 import { Badge } from "@decko/ui";
 import { Button } from "@decko/ui";
 import { Card, CardBody, CardHeader } from "@decko/ui";

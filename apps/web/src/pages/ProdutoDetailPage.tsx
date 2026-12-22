@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 
-import { Page, PageHeader } from "../components/AppShell";
+import { Page, PageHeader } from "@decko/ui";
 import { Alert } from "@decko/ui";
 import { Badge } from "@decko/ui";
 import { Button } from "@decko/ui";

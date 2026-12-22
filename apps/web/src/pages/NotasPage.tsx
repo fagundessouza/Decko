@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
 import { Alert } from "@decko/ui";
-import { Page, PageHeader } from "../components/AppShell";
+import { Page, PageHeader } from "@decko/ui";
 import { Badge } from "@decko/ui";
 import { Button } from "@decko/ui";
 import { Card, CardBody, Row } from "@decko/ui";

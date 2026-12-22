@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 
-import { Page, PageHeader } from "../components/AppShell";
+import { Page, PageHeader } from "@decko/ui";
 import { Badge } from "@decko/ui";
 import { Button } from "@decko/ui";
 import { Modal } from "@decko/ui";

@@ -141,3 +141,34 @@ jobs:
 
       - name: Build
         run: npm run build --prefix apps/web
+
+  painel:
+    name: Painel da plataforma
+    runs-on: ubuntu-latest
+
+    # Job proprio, e nao mais passos no job Web: sao dois aplicativos que publicam
+    # separado, e misturar faria um defeito no painel reprovar a publicacao do sistema
+    # que os clientes usam. Ver docs/adr/0028-painel-do-dono-em-app-proprio.md.
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/admin/package-lock.json
+
+      - name: Instalar
+        run: npm ci --prefix apps/admin
+
+      - name: Lint
+        run: npm run lint --prefix apps/admin
+
+      - name: Tipos
+        run: npm run typecheck --prefix apps/admin
+
+      - name: Testes
+        run: npm test --prefix apps/admin
+
+      - name: Build
+        run: npm run build --prefix apps/admin
