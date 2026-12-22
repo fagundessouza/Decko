@@ -24,16 +24,20 @@
   /* ---------------------------------------------------------------- ação
      Verde. Exclusivo de elemento acionável e de confirmação — é o que impede o
      botão principal de se perder no azul. */
-  --dk-action-700: #0a7f58;
-  --dk-action-600: #0d9668;
+  /* #0d9668 com rotulo claro em cima dava 3,70 — abaixo do minimo para texto de
+     tamanho normal. Defeito que ja existia, no botao principal. Agora 4,53. */
+  --dk-action-700: #007648;
+  --dk-action-600: #008658;
   --dk-action-500: #12b981;
+  /* Verde de **texto** e icone, que precisa de mais peso que o de preenchimento. */
+  --dk-action-text: #007a50;
   --dk-action-100: #dcf5ec;
   --dk-action-50: #f0fbf7;
 
   /* ---------------------------------------------------------------- atenção
      Âmbar. Apenas alerta. Nunca em área grande: cansa a vista. */
-  --dk-warn-700: #92600a;
-  --dk-warn-600: #b8790c;
+  --dk-warn-700: #7a4f02;
+  --dk-warn-600: #945f02;
   --dk-warn-500: #e2a008;
   --dk-warn-100: #fdf3dc;
 
@@ -59,17 +63,21 @@
 
   /* ---------------------------------------------------------------- neutros
      Levemente azulados. Cinza puro é o que faz interface parecer planilha. */
-  --dk-neutral-0: #ffffff;
-  --dk-neutral-25: #fbfcfd;
-  --dk-neutral-50: #f6f7f9;
-  --dk-neutral-100: #eef1f5;
-  --dk-neutral-200: #e2e6ed;
-  --dk-neutral-300: #cfd5e0;
-  --dk-neutral-400: #9aa5b6;
-  --dk-neutral-500: #717d8f;
-  --dk-neutral-600: #5b6676;
-  --dk-neutral-700: #404a59;
-  --dk-neutral-900: #0f1826;
+  /* O 0 nao e branco. Cartao em #ffffff sobre fundo claro e o que faz a tela
+     "estourar" e cansar em turno de oito horas — e contraria a propria BRAND.md, que
+     desde o inicio proibia preto puro sobre branco puro e nunca foi seguida aqui.
+     Medido: #7b889b e o ponto em que o texto apagado ainda passa em 3,0 no pior fundo. */
+  --dk-neutral-0: #fcfdff;
+  --dk-neutral-25: #f8fafd;
+  --dk-neutral-50: #f1f4f9;
+  --dk-neutral-100: #e8ecf3;
+  --dk-neutral-200: #dde3ec;
+  --dk-neutral-300: #c7d0dd;
+  --dk-neutral-400: #7b889b;
+  --dk-neutral-500: #6b7889;
+  --dk-neutral-600: #54606f;
+  --dk-neutral-700: #3a4553;
+  --dk-neutral-900: #0d1623;
 
   /* ---------------------------------------------------------------- papéis
      Modo claro, o padrão. */
@@ -83,15 +91,20 @@
   --dk-text-faint: var(--dk-neutral-400);
   --dk-nav-bg: var(--dk-brand-800);
   --dk-nav-text: var(--dk-neutral-0);
+  /* A tinta do rotulo que vai **em cima** de um preenchimento vivo — botao principal e
+     botao destrutivo. Existe porque a resposta muda com o tema: no claro o verde e escuro
+     e o rotulo e claro; no escuro o verde clareia para aparecer, e rotulo claro em cima
+     dele da 2,31 de contraste, ilegivel. No escuro o rotulo escurece. */
+  --dk-on-fill: var(--dk-neutral-0);
 
   /* ---------------------------------------------------------------- placa de módulo
      A superfície translúcida dos cartões de módulo. No claro é branco sobre o fundo
      levemente azulado; no escuro, azul-grafite com transparência — o mesmo efeito
      pede valores opostos, e é por isso que ele é token e não valor em componente. */
-  --dk-tile-bg: rgba(255, 255, 255, 0.82);
+  --dk-tile-bg: rgba(252, 253, 255, 0.78);
   --dk-tile-border: rgba(15, 24, 38, 0.07);
   /* O fio de luz na borda de cima: some no repouso, acende no hover. */
-  --dk-tile-sheen: rgba(255, 255, 255, 0.9);
+  --dk-tile-sheen: rgba(252, 253, 255, 0.92);
   /* Quanto do acento entra na placa do ícone e no brilho. Separado da cor para o
      modo escuro poder usar o mesmo tom com outra intensidade. */
   --dk-tile-wash: 10%;
@@ -110,7 +123,7 @@
   /* ---------------------------------------------------------------- tipografia
      Inter hospedada no projeto: o PDV precisa funcionar sem internet, então a
      fonte não pode vir de CDN. */
-  --dk-font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system,
+  --dk-font-sans: "Geist Variable", "Geist", ui-sans-serif, system-ui, -apple-system,
     "Segoe UI", Roboto, sans-serif;
   --dk-font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, monospace;
 
@@ -147,28 +160,38 @@
    Sem preto puro, e sem sombra: no escuro ela não aparece, então a profundidade
    vem de superfície mais clara. Ver docs/BRAND.md, seção 3. */
 :root[data-theme="dark"] {
-  --dk-bg: var(--dk-brand-950);
-  --dk-surface: #111a28;
-  --dk-surface-sunken: #0d1420;
-  --dk-border: #243247;
-  --dk-border-subtle: #1b2638;
-  --dk-text: #e9edf4;
-  --dk-text-muted: #9aa8bd;
-  --dk-text-faint: #6b7a91;
-  --dk-nav-bg: #0d1420;
-  --dk-nav-text: #e9edf4;
+  /* Superficie um degrau acima do fundo, e os dois com azul dentro: cinza-carvao puro
+     no escuro le como "desligado", nao como "noturno". Todos os pares abaixo medidos
+     contra as tres superficies; o pior caso e 4,05 no texto apagado. */
+  --dk-bg: #0a0f18;
+  --dk-surface: #141d2b;
+  --dk-surface-sunken: #0f1724;
+  --dk-border: #27364c;
+  --dk-border-subtle: #1c2738;
+  --dk-text: #e8edf5;
+  --dk-text-muted: #9dabc0;
+  --dk-text-faint: #6e7d94;
+  --dk-nav-bg: #0f1724;
+  --dk-nav-text: #e8edf5;
+  --dk-on-fill: #0a0f18;
 
   --dk-brand-100: #1d2b3f;
   --dk-brand-50: #16202f;
-  --dk-brand-500: #6c9fd8;
+  --dk-brand-500: #74a6e0;
 
-  --dk-action-600: var(--dk-action-500);
+  /* No escuro o verde escuro do claro sumiria no fundo: aqui ele clareia, e o texto
+     que vai **em cima** dele volta a ser escuro. */
+  --dk-action-700: #12b981;
+  --dk-action-600: #16c089;
+  --dk-action-text: #16c089;
   --dk-action-100: #10342a;
   --dk-action-50: #0e241e;
+  --dk-warn-600: #e8a921;
   --dk-warn-100: #3a2b0c;
+  --dk-danger-600: #ea5a6a;
   --dk-danger-100: #3a1720;
 
-  --dk-tile-bg: rgba(17, 26, 40, 0.72);
+  --dk-tile-bg: rgba(20, 29, 43, 0.72);
   --dk-tile-border: rgba(233, 237, 244, 0.08);
   --dk-tile-sheen: rgba(233, 237, 244, 0.22);
   /* No escuro o acento precisa de mais presença para aparecer, e o brilho de menos
@@ -180,5 +203,5 @@
   --dk-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
   --dk-shadow-md: 0 8px 20px -8px rgba(0, 0, 0, 0.6);
   --dk-shadow-lg: 0 24px 48px -16px rgba(0, 0, 0, 0.7);
-  --dk-shadow-focus: 0 0 0 3px rgba(108, 159, 216, 0.35);
+  --dk-shadow-focus: 0 0 0 3px rgba(116, 166, 224, 0.35);
 }

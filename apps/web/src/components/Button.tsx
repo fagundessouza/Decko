@@ -18,9 +18,9 @@ interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
  * faz o olho achar o botão sem procurar. Ver docs/BRAND.md, seção 3. */
 const VARIANTS: Record<Variant, string> = {
   primary:
-    "bg-action text-white shadow-sm hover:bg-action-hover hover:shadow-md " +
+    "bg-action text-on-fill shadow-sm hover:bg-action-hover hover:shadow-md " +
     "active:translate-y-px active:shadow-xs " +
-    "disabled:bg-ink-faint disabled:text-white/80 disabled:shadow-none",
+    "disabled:bg-ink-faint disabled:text-on-fill/80 disabled:shadow-none",
   secondary:
     "bg-surface text-ink ring-1 ring-line shadow-xs hover:bg-sunken hover:ring-ink-faint/40 " +
     "active:translate-y-px disabled:text-ink-faint",
@@ -28,7 +28,7 @@ const VARIANTS: Record<Variant, string> = {
     "bg-transparent text-ink-muted hover:bg-brand-soft hover:text-ink active:translate-y-px " +
     "disabled:text-ink-faint",
   danger:
-    "bg-danger text-white shadow-sm hover:brightness-110 hover:shadow-md " +
+    "bg-danger text-on-fill shadow-sm hover:brightness-110 hover:shadow-md " +
     "active:translate-y-px disabled:bg-ink-faint",
 };
 

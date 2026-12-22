@@ -367,7 +367,7 @@ export function ProdutoDetailPage({ produto, onBack }: Props) {
                   <span
                     className={
                       "tabular shrink-0 font-semibold " +
-                      (movimento.tipo === "saida" ? "text-ink-muted" : "text-action")
+                      (movimento.tipo === "saida" ? "text-ink-muted" : "text-action-text")
                     }
                   >
                     {movimento.tipo === "saida" ? "−" : "+"}

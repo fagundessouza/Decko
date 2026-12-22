@@ -84,7 +84,13 @@ parte dos donos de loja do público-alvo é idosa, isso vira regra de produto:
 - Light mode é o padrão; dark mode é opcional.
 - A escolha é **por estação de trabalho**, não imposta pela matriz — o caixa que trabalha no
   corredor claro e o que trabalha no depósito escuro têm necessidades diferentes.
-- Nunca preto puro sobre branco puro. `#16202B` sobre `#F6F8FA`.
+- Nunca preto puro sobre branco puro — **e isso vale também para a superfície dos
+  cartões**, não só para o fundo da página. A regra estava escrita aqui desde o início e o
+  código não a seguia: até 22/12/2026, `--dk-neutral-0` era `#ffffff` e servia de
+  superfície a todo cartão. Hoje: tinta `#0D1623`, fundo `#F1F4F9`, superfície `#FCFDFF`.
+- **O contraste é medido, não estimado.** `apps/web/src/tema.test.ts` lê o arquivo de
+  tokens e reprova a build se um par cair abaixo do mínimo. Foi essa medição que achou
+  três reprovações que já estavam no ar, incluindo o rótulo do botão principal.
 
 ## 4. Tokens
 
@@ -95,7 +101,12 @@ cumpre — não qual tom fica bonito.
 
 ## 5. Tipografia e acessibilidade
 
-- Família sem serifa de alta legibilidade (Inter ou equivalente). Sem fonte decorativa.
+- Família sem serifa de alta legibilidade. Hoje é a **Geist**, variável, hospedada no
+  projeto. Só os subconjuntos latim e latim estendido entram: o pacote traz cirílico e
+  vietnamita, que o português não usa, e o service worker pré-carregaria tudo para o modo
+  offline — 143 kB virariam 45 kB de uso real. Sem fonte decorativa.
+- Monoespaçada é a do sistema. Uma família inteira para dois usos incidentais não se paga
+  num alvo que inclui celular fraco.
 - Corpo mínimo **16px** na aplicação, **18px** no PDV e no app de campo.
 - Área de toque mínima **48px**; no PDV, **64px** — o operador acerta sem olhar.
 - Contraste mínimo de texto 4.5:1, verificado em modo claro e escuro.
@@ -110,7 +121,7 @@ continua sendo acabamento de 2015.
 
 Seis decisões respondem por quase toda a diferença:
 
-1. **Tipografia própria, hospedada no projeto.** Inter variável via `@fontsource`, não por
+1. **Tipografia própria, hospedada no projeto.** Geist variável via `@fontsource`, não por
    CDN — o PDV precisa abrir sem internet. Fonte do sistema é o que faz qualquer tela
    parecer um formulário interno.
 2. **Título com tracking negativo.** `-0.02em` e peso 650. Uma linha de CSS, e é ela que

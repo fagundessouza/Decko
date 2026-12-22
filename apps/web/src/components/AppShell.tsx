@@ -73,8 +73,8 @@ export function AppShell({
           "transition-colors duration-150 ease-dk " +
           (dentro ? "text-[0.9375rem] " : "text-base ") +
           (active
-            ? "bg-white/10 font-semibold text-white"
-            : "text-white/70 hover:bg-white/5 hover:text-white")
+            ? "bg-nav-text/10 font-semibold text-nav-text"
+            : "text-nav-text/70 hover:bg-nav-text/5 hover:text-nav-text")
         }
       >
         {!dentro && (
@@ -102,7 +102,7 @@ export function AppShell({
           <li key={item.key}>
             {botao(item)}
             {item.children && item.children.length > 0 && (
-              <ul className="mt-1 flex flex-col gap-1 border-l border-white/15 pl-3 ml-5">
+              <ul className="mt-1 flex flex-col gap-1 border-l border-nav-text/15 pl-3 ml-5">
                 {item.children.map((filho) => (
                   <li key={filho.key}>{botao(filho, true)}</li>
                 ))}
@@ -116,15 +116,15 @@ export function AppShell({
 
   const identity = (
     <button type="button" onClick={onHome} className="block w-full shrink-0 px-5 py-5 text-left">
-      <p className="text-xl font-bold tracking-tight text-white">Decko</p>
-      <p className="mt-0.5 truncate text-sm text-white/60">{tenantName}</p>
+      <p className="text-xl font-bold tracking-tight text-nav-text">Decko</p>
+      <p className="mt-0.5 truncate text-sm text-nav-text/60">{tenantName}</p>
     </button>
   );
 
   const footer = (
-    <div className="shrink-0 border-t border-white/10 p-3">
+    <div className="shrink-0 border-t border-nav-text/10 p-3">
       <div className="px-3 py-2">
-        <p className="truncate text-sm font-medium text-white/90">{userName}</p>
+        <p className="truncate text-sm font-medium text-nav-text/90">{userName}</p>
       </div>
       <div className="mt-1 flex flex-col gap-1">
         <ThemeToggle onDark />
@@ -132,7 +132,7 @@ export function AppShell({
           <button
             type="button"
             onClick={onSwitchCompany}
-            className="min-h-touch rounded-dk px-3 text-left text-base text-white/70 hover:bg-white/5 hover:text-white"
+            className="min-h-touch rounded-dk px-3 text-left text-base text-nav-text/70 hover:bg-nav-text/5 hover:text-nav-text"
           >
             Trocar de empresa
           </button>
@@ -140,7 +140,7 @@ export function AppShell({
         <button
           type="button"
           onClick={onSignOut}
-          className="min-h-touch rounded-dk px-3 text-left text-base text-white/70 hover:bg-white/5 hover:text-white"
+          className="min-h-touch rounded-dk px-3 text-left text-base text-nav-text/70 hover:bg-nav-text/5 hover:text-nav-text"
         >
           Sair
         </button>
@@ -160,15 +160,15 @@ export function AppShell({
       {/* Barra do celular. */}
       <header className="flex items-center justify-between gap-3 bg-brand-deep px-4 py-3 lg:hidden">
         <button type="button" onClick={onHome} className="min-w-0 text-left">
-          <p className="text-lg font-bold tracking-tight text-white">Decko</p>
-          <p className="truncate text-xs text-white/60">{tenantName}</p>
+          <p className="text-lg font-bold tracking-tight text-nav-text">Decko</p>
+          <p className="truncate text-xs text-nav-text/60">{tenantName}</p>
         </button>
         <button
           type="button"
           onClick={() => setDrawer(true)}
           aria-label="Abrir menu"
           aria-expanded={drawer}
-          className="flex size-touch items-center justify-center rounded-dk text-white hover:bg-white/10"
+          className="flex size-touch items-center justify-center rounded-dk text-nav-text hover:bg-nav-text/10"
         >
           <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
             <path

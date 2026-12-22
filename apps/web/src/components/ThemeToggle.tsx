@@ -28,7 +28,7 @@ export function ThemeToggle({ onDark = false }: Props) {
         "inline-flex min-h-touch items-center gap-2.5 rounded-dk px-3 text-base font-medium " +
         "transition-colors duration-150 ease-dk " +
         (onDark
-          ? "text-white/70 hover:bg-white/5 hover:text-white"
+          ? "text-nav-text/70 hover:bg-nav-text/5 hover:text-nav-text"
           : "text-ink-muted hover:bg-brand-soft hover:text-ink")
       }
     >

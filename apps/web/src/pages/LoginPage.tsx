@@ -39,7 +39,7 @@ export function LoginPage({ onSignedIn }: Props) {
       {/* Faixa de marca. Azul-grafite é estrutura, nunca ação.
           O brilho ao fundo dá profundidade sem imagem: nada para carregar, e continua
           legível em tela fraca. */}
-      <aside className="relative isolate flex shrink-0 flex-col justify-between overflow-hidden bg-brand-deep px-6 py-7 text-white lg:w-[42%] lg:px-14 lg:py-14">
+      <aside className="relative isolate flex shrink-0 flex-col justify-between overflow-hidden bg-brand-deep px-6 py-7 text-nav-text lg:w-[42%] lg:px-14 lg:py-14">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -left-24 -top-32 -z-10 size-96 rounded-full bg-brand-link/25 blur-3xl"
@@ -52,17 +52,17 @@ export function LoginPage({ onSignedIn }: Props) {
         <p className="text-2xl font-bold tracking-tight lg:text-3xl">Decko</p>
 
         <div className="hidden lg:block">
-          <p className="max-w-sm text-2xl font-medium leading-snug tracking-tight text-white">
+          <p className="max-w-sm text-2xl font-medium leading-snug tracking-tight text-nav-text">
             Gestão que acompanha o ritmo do seu negócio, sem travar o caixa e sem papel.
           </p>
-          <ul className="mt-8 flex flex-col gap-3 text-base text-white/70">
+          <ul className="mt-8 flex flex-col gap-3 text-base text-nav-text/70">
             {[
               "Seus dados isolados dos de qualquer outra empresa",
               "Funciona no computador do caixa e no celular",
               "Você escolhe o ramo e o sistema fica pronto",
             ].map((item) => (
               <li key={item} className="flex items-start gap-3">
-                <span aria-hidden="true" className="mt-0.5 text-action-bright">
+                <span aria-hidden="true" className="mt-0.5 text-action-text">
                   ✓
                 </span>
                 {item}
@@ -71,7 +71,7 @@ export function LoginPage({ onSignedIn }: Props) {
           </ul>
         </div>
 
-        <p className="mt-6 hidden text-sm text-white/40 lg:block">
+        <p className="mt-6 hidden text-sm text-nav-text/40 lg:block">
           Decko · plataforma de gestão
         </p>
       </aside>
