@@ -72,8 +72,17 @@ chmod 600 "$CIFRADO"
 
 # Confere o que vai subir, e nao o que ficou: decifra e abre. Cifrar um arquivo bom e
 # subir um ruim e exatamente o tipo de falha que so aparece no dia da restauracao.
+#
+# A conferencia passa por arquivo, e nao por cano, e o motivo e concreto: `pg_restore
+# --list` le o indice e fecha a entrada. Num cano, o gpg ainda escrevendo leva SIGPIPE e
+# termina diferente de zero — e com `pipefail` ligado o teste reprova um backup BOM.
+# Em dump pequeno o gpg termina antes e passa por sorte; em dump maior, nunca passa.
+# Descoberto em 22/12/2026, instalando a VM: 428 kB ja bastavam para reprovar sempre.
+VERIFICA="$(mktemp)"
+trap 'rm -f "$CIFRADO" "$VERIFICA"' EXIT
 if ! gpg --batch --quiet --decrypt --passphrase-file "$SENHA_ARQUIVO" \
-        --pinentry-mode loopback "$CIFRADO" 2>/dev/null | pg_restore --list >/dev/null 2>&1; then
+        --pinentry-mode loopback "$CIFRADO" > "$VERIFICA" 2>/dev/null \
+   || ! pg_restore --list "$VERIFICA" >/dev/null 2>&1; then
   echo "FALHOU: o arquivo cifrado nao volta a ser um dump legivel" >&2
   exit 1
 fi

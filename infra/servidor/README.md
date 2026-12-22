@@ -78,10 +78,44 @@ Para ver se é esta máquina e não a antiga, conte as rotas — a caixa parou e
 curl -s https://api.decko.app.br/openapi.json | python3 -c "import sys,json;print(len(json.load(sys.stdin)['paths']),'rotas')"
 ```
 
+## A cópia de segurança
+
+Configurada em 22/12/2026. Todo dia às 03:34 UTC o `decko-backup.timer` dispara: gera o
+dump, confere que ele abre, cifra com AES256 e manda para o **Object Storage da própria
+Oracle**, no bucket `decko-backups`, com versionamento ligado.
+
+```bash
+sudo ./configurar-backup-remoto.sh --bucket decko-backups --namespace <namespace>
+```
+
+**Não existe segredo de nuvem nesta máquina.** A autenticação é por *instance principal*:
+um grupo dinâmico (`decko-servidor`) casa com o OCID desta instância, e uma política
+permite a ele exatamente duas coisas — gravar objetos e ler o bucket `decko-backups`. Nada
+além. A máquina não consegue nem listar que outros buckets existem.
+
+O que isso compra: não há chave para vazar com o disco, não há token para expirar, e não há
+nada para rodar quando o IP mudar.
+
+**A senha que cifra a cópia é outra conversa, e ela precisa estar fora daqui.** Fica em
+`/etc/decko/backup.pass`, modo 600. Sem ela nenhuma cópia volta a abrir — nem por você, nem
+por ninguém. Ela não acompanha o backup de propósito: backup que carrega a própria chave não
+protege de quem leva o backup.
+
+### O que protege, e o que não protege
+
+| Risco | Coberto? |
+|---|---|
+| Disco da instância morre, instância é apagada | **Sim** |
+| Alguém apaga ou sobrescreve o backup | **Sim** — o bucket tem versionamento |
+| Alguém leva o disco da máquina | **Sim** — o que subiu está cifrado, e a chave não está no backup |
+| **A conta da Oracle é perdida ou suspensa** | **Não.** Bucket e máquina estão na mesma conta |
+
+O último é real no nível gratuito. Cobri-lo exige um segundo destino em outro provedor — o
+`infra/tvbox/configurar-backup-remoto.sh` faz isso com Google Drive, e precisa do OAuth na
+conta de quem administra.
+
 ## O que ainda falta aqui
 
-- **Confirmar o backup remoto.** O `configurar-backup-remoto.sh` existe e cifra antes de
-  sair, mas nesta VM ele ainda não foi configurado: a cópia está só no disco da própria
-  máquina. Perder a instância leva dado e cópia juntos.
 - **Limpar as regras de SSH antigas** na lista de segurança da Oracle. Há `/32` de IPs
   domésticos antigos; são dinâmicos, e hoje pertencem a outra pessoa.
+- **Um segundo destino de backup**, fora da Oracle. Ver a tabela acima.
