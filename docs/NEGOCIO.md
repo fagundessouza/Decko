@@ -102,7 +102,12 @@ de natureza: **não falta mais mecanismo, falta o que cerca um cliente de verdad
 | Testes contra banco real | 570 | **992**, mais 264 no front |
 | ADRs | 12 | **26** |
 | Verticais | "uma e meia" | Agro **completo**; base comercial de pé; gestão rural decidida e por construir |
-| Validação em operação real | Nenhuma | **Dado de cliente em produção desde 13/11**, numa caixa própria com túnel nomeado, backup cifrado fora da máquina e religamento automático |
+| Validação em operação real | Nenhuma | **Continua nenhuma.** A infraestrutura existe desde 13/11 — caixa própria, túnel nomeado, backup cifrado fora da máquina, religamento automático — e a empresa do cliente foi criada. Mas o banco dela está vazio: zero planos, zero clientes, zero vendas. Ninguém usou ainda |
+
+> **Conferido no banco em 22/12/2026**, e a correção importa porque muda a prioridade:
+> a empresa do cliente existe e está **vazia**. O que há de dado é 1 plano e 2 vendas de
+> teste, na empresa do próprio projeto. Infraestrutura de pé não é uso — e era isso que a
+> linha acima estava afirmando sem base.
 
 **O agro está pronto como produto.** Planejamento, clima com registro probatório, croqui,
 receituário, assinatura, PDF do documento, relatório mensal consolidado com CSV, importação
