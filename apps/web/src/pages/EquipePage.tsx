@@ -79,6 +79,9 @@ export function EquipePage({ onBack, meuId }: Props) {
   async function operar(acao: () => Promise<unknown>, padrao: string) {
     setBusy(true);
     setErro(null);
+    // Some com o aviso da ação anterior: "senha redefinida" pendurado na tela enquanto se
+    // desliga o acesso de outra pessoa diz, em verde, uma coisa que não aconteceu agora.
+    setAviso(null);
     try {
       await acao();
       await carregar();

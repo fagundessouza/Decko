@@ -266,4 +266,19 @@ describe("EquipePage", () => {
 
     expect(await screen.findByText("Esta senha já apareceu em vazamento.")).toBeTruthy();
   });
+
+  it("tira o aviso da redefinição ao fazer outra coisa", async () => {
+    const usuario = abrir();
+    vi.mocked(equipe.redefinirSenha).mockResolvedValue({ sessoes_encerradas: 1 });
+    vi.mocked(equipe.definirSituacao).mockResolvedValue(umMembro({ is_active: false }));
+
+    await usuario.click(await screen.findByRole("button", { name: "Redefinir senha" }));
+    await usuario.type(await screen.findByLabelText("Senha nova"), "senha-de-teste-456");
+    await usuario.click(screen.getByRole("button", { name: "Redefinir" }));
+    expect(await screen.findByText(/troca ao entrar/i)).toBeTruthy();
+
+    // Em verde, pendurado na tela, ele diria de outra ação uma coisa que não aconteceu.
+    await usuario.click(screen.getByRole("button", { name: "Desligar acesso" }));
+    await waitFor(() => expect(screen.queryByText(/troca ao entrar/i)).toBeNull());
+  });
 });
