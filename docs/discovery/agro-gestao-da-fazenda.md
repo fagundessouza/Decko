@@ -1,12 +1,16 @@
 # Discovery — Gestão da fazenda (produtor rural)
 
-**Pedido:** Lucas Fagundes Souza, em 20/11/2026. A mãe dele vai assumir a administração da
-roça do avô e pediu um sistema para tocar a propriedade inteira.
-**Usuária real:** a mãe do dono do projeto — **disponível para entrevista**, o que torna
-este o segundo módulo do Decko com usuário de verdade do lado, como foi a pulverização com
-o talão da AgroDrone.
-**Status:** levantamento aberto. **Nada aqui é requisito validado ainda.** As perguntas da
-seção 8 precisam ser respondidas antes de qualquer migração.
+**Pedido:** 20/11/2026. Uma produtora vai assumir a administração de uma propriedade
+rural e pediu um sistema para tocar a fazenda inteira.
+**Usuária real: disponível para entrevista**, o que torna este o segundo módulo do Decko
+com usuário de verdade do lado, como foi a pulverização com o talão da AgroDrone.
+
+> Este documento fala da **produtora** e não da pessoa. O repositório é público, e grau de
+> parentesco, titularidade de terra e situação de família são dado de pessoa física que não
+> é parte do projeto — regra 2 do `CLAUDE.md`. Nada disso muda uma linha de código.
+**Status:** parcialmente validado em 20/11/2026, com a produtora. A seção 8.1 diz o que
+ela respondeu e quais perguntas da seção 8 caíram. O que continua sem resposta continua
+valendo como pergunta, não como requisito.
 
 > Regra 6 do `CLAUDE.md`: o domínio é regulado. O que este documento afirma sobre norma
 > está marcado como **a confirmar** justamente porque a redação muda por estado e por ano,
@@ -25,7 +29,7 @@ o documento do MAPA. Está escrito no modelo:
 - O planejamento operacional é a ordem de serviço daquela aplicação, e o relatório mensal é
   obrigação da empresa aeroagrícola.
 
-A fazenda da mãe é o **produtor rural**: ela é dona da terra. Nesse mundo:
+A fazenda dela é o **produtor rural**: a terra é administrada por ela. Nesse mundo:
 
 - A propriedade **é da própria empresa**, não de um cliente. Pendurar a fazenda dela num
   registro de "cliente" seria mentir no modelo para reaproveitar uma tabela.
@@ -138,7 +142,7 @@ O dono do projeto pediu explicitamente que esta parte fosse preenchida por quem 
 | 3 | **GTA — Guia de Trânsito Animal** | Nenhum animal sai da fazenda sem ela. Controlar rebanho sem GTA é controlar metade (**a confirmar**) |
 | 4 | **Declaração de rebanho à agência estadual** | Obrigação periódica; o saldo declarado tem de bater com o do sistema (**a confirmar**) |
 | 5 | **Carência de medicamento antes do abate** | Mandar para o abate dentro da carência é problema sanitário e comercial, e é erro de calendário |
-| 6 | **Arrendamento, parceria e sucessão** | A roça é do avô. Quem é o titular da terra, quem é o produtor e quem assina muda a obrigação fiscal inteira |
+| 6 | **Arrendamento, parceria e sucessão** | Quem administra nem sempre é quem é dono. Quem é o titular da terra, quem é o produtor e quem assina muda a obrigação fiscal inteira |
 | 7 | **CAR, reserva legal e APP** | Área produtiva não é a área total da matrícula. Lançar custo por hectare sobre a área errada erra tudo |
 | 8 | **Pessoas: diária, empreita, EPI (NR-31)** | Não é folha de pagamento — é o controle operacional de quem trabalhou, quanto e com qual equipamento de proteção (**a confirmar**) |
 | 9 | **Livro Caixa do Produtor Rural / LCDPR** | O produtor presta contas por regime de caixa; o sistema que não exporta isso joga trabalho de volta no contador (**a confirmar**) |
@@ -198,15 +202,37 @@ implementado a partir deste documento:
 
 ---
 
+## 7.1 O requisito que o pedido inicial não tinha: prestar contas
+
+Descoberto com a produtora em 20/11/2026: **ela administra terra que não é dela e responde
+pelo resultado a outros coproprietários.**
+
+Isso não é gestão de fazenda, é prestação de contas, e é um caso comum — inventário em
+andamento, condomínio rural, arrendamento de família, administrador contratado. Muda o
+desenho em três pontos, nenhum cosmético:
+
+1. **Todo lançamento precisa de autor e data.** Já existe — é a trilha de auditoria do
+   `core` — mas aqui ela deixa de ser conformidade e vira função principal: a pergunta que
+   o coproprietário faz é "quem lançou isso, e quando".
+2. **O relatório é lido por quem não usa o sistema.** Quem cobra a prestação de contas não
+   vai abrir o Decko. Precisa sair em algo que se manda — planilha ou PDF — e que se
+   entenda sem treinamento.
+3. **"Quanto entrou e quanto saiu, no período" é a tela principal**, e não um relatório
+   atrás de um menu. É o que ela abre toda vez.
+
+E uma consequência de modelo: **nada se apaga.** Onde o sistema hoje desativa em vez de
+excluir, a razão já era boa; aqui vira obrigatória. Lançamento que some é exatamente o que
+destrói uma prestação de contas.
+
 ## 8. Perguntas para a entrevista
 
-Para a mãe, antes de qualquer linha de código. Em ordem de impacto no modelo — as quatro
+Para a produtora, antes de qualquer linha de código. Em ordem de impacto no modelo — as quatro
 primeiras mudam o desenho, as outras mudam a fatia.
 
 **Sobre a propriedade e a titularidade**
 1. A fazenda é uma só, ou são áreas separadas? Têm nomes diferentes no dia a dia?
-2. A terra está no nome do avô. Quem vai ser o **produtor** — quem emite nota e presta
-   contas? Existe arrendamento ou parceria no meio?
+2. A terra não está no nome de quem administra. Quem vai ser o **produtor** — quem emite
+   nota e presta contas ao fisco? Existe arrendamento ou parceria no meio?
 3. Quantos hectares no total, e quanto disso é lavoura, pasto e reserva?
 4. Quem mais vai usar o sistema além dela? Tem gerente, capataz, tratorista?
 
@@ -244,6 +270,80 @@ primeiras mudam o desenho, as outras mudam a fatia.
 
 ---
 
+## 8.1 Primeira rodada com a produtora — 20/11/2026
+
+Levantamento feito com a usuária real. O que ela pediu, em substância:
+
+- Um sistema **simples** e **básico** — ela repetiu a palavra três vezes, e isso é
+  requisito, não modéstia.
+- Entrada e saída do que existe na propriedade.
+- Controle de vacina do rebanho.
+- Controle da lavoura de soja.
+- Dinheiro, incluindo a separação entre gasto da propriedade e gasto pessoal.
+- Maquinário, com trator — e, citado à parte, **as ferramentas do trator**.
+- "Um programa onde eu coloco tudo o que existe lá."
+
+### O que isso derruba da seção 8
+
+| # | Pergunta | Resposta |
+|---|---|---|
+| 2 | Titularidade | **Parcial.** Ela administra terra de terceiro e presta contas a coproprietários. Quem é o **produtor fiscal** continua sem resposta |
+| 5 | Como ela controla hoje | **Respondida, e a resposta é "não controla".** Não há registro anterior: a propriedade é tocada de memória, por mais de uma pessoa, e ninguém tem o todo |
+| 11 | Culturas | Soja aparece. As outras, não |
+| 15 | Máquinas | Trator, e as ferramentas do trator — citados como duas coisas |
+| 18 | O que ela quer saber | Prestar contas. Ver a seção 7.1 |
+
+### O que a resposta 5 muda no método
+
+**Não existe documento para partir.** O que funcionou na pulverização — modelar a partir do
+talão em uso — não se aplica onde não há talão, planilha nem caderno.
+
+Duas consequências para a primeira fatia:
+
+- **Ela não pode exigir dado histórico.** Abrir pedindo saldo inicial de rebanho, área por
+  talhão e estoque conferido é garantir que ninguém comece. Tem de aceitar "não sei" e
+  deixar o saldo nascer dos lançamentos, como a razão de estoque já faz.
+- **O primeiro valor é registrar, não relatar.** Custo por hectare não serve a quem ainda
+  não tem um mês de lançamento; serve daqui a uma safra.
+
+### A restrição a confirmar: administração à distância
+
+Há indício de que **quem administra não está na propriedade**. Se for o caso, são dois
+usuários do mesmo dado, com necessidades opostas:
+
+- **Quem administra**, de longe e com internet boa: lê, confere e presta contas.
+- **Quem está na propriedade**, registrando: é lá que o sinal falta, e é lá que o
+  offline-first do ADR 0019 deixa de ser diferencial de venda e vira requisito.
+
+Confirmar antes de desenhar: muda quem usa cada tela, e se o celular é o aparelho principal
+ou o secundário.
+
+### A expectativa a alinhar antes da compra do equipamento
+
+Ela espera **um programa instalado no computador**. O Decko é web. Abrir no navegador,
+instalar como aplicativo e funcionar sem rede é possível — é a Fase 7 do roadmap —, mas a
+conversa tem de acontecer **antes** de ela comprar a máquina esperando um instalador.
+
+### O que ela pediu × o que o Decko já tem
+
+| O que ela pediu | Onde já existe | Falta |
+|---|---|---|
+| Entrada e saída | Razão de movimentação, `comercial` | — |
+| Controle de insumo | `comercial` + `compras` | — |
+| Dinheiro, e separar gasto pessoal do da propriedade | `financeiro`: contas a pagar e centro de custo | — |
+| Vacina | — | `pecuaria` |
+| Soja, plantio | — | `fazenda` |
+| Cabeças de gado | — | `pecuaria` |
+| Trator e maquinário | — | `frota` |
+| Ferramenta de trator | Estoque de peça no `comercial`, com consumo apontado | O apontamento por máquina, que vem com `frota` |
+| Prestar contas | Trilha de auditoria existe | O relatório legível por fora. Ver 7.1 |
+
+**A lista dela não trouxe nada que a divisão do ADR 0023 não previsse.** As três coisas que
+faltam são exatamente os três módulos já decididos — o desenho sobreviveu ao contato com a
+usuária real, e isso é a melhor notícia deste documento.
+
+---
+
 ## 9. O que **não** entra
 
 - **Folha de pagamento, ponto e eSocial.** Está fora do Decko inteiro, e a fazenda não muda
@@ -255,7 +355,7 @@ primeiras mudam o desenho, as outras mudam a fatia.
 
 ---
 
-## 10. Por que isto é bom para o produto, e não só para a mãe
+## 10. Por que isto é bom para o produto, e não só para esta produtora
 
 Vale registrar, porque muda a prioridade: **o produtor rural é um segmento maior que o
 prestador de pulverização**, e a fazenda exercita três coisas que o Decko precisa de

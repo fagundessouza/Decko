@@ -8,13 +8,13 @@
 
 ## Contexto
 
-Apareceu um usuário real para gestão rural: a mãe do dono do projeto vai administrar a roça
-do avô e pediu um sistema para tocar a propriedade inteira — entrada e saída de produto,
-rebanho, vacina, lavoura, máquinas, ferramenta e custo.
+Apareceu um usuário real para gestão rural: uma produtora vai assumir a administração de
+uma propriedade e pediu um sistema para tocar a fazenda inteira — entrada e saída de
+produto, rebanho, vacina, lavoura, máquinas, ferramenta e custo.
 
 O módulo `agro` já existe, mas foi construído para a AgroDrone, que **presta serviço de
 pulverização para terceiros**. O modelo diz isso em voz alta: `agro_property` pendura em
-`client_id`, e `agro_client` é o contratante do serviço. A fazenda da mãe não cabe ali sem
+`client_id`, e `agro_client` é o contratante do serviço. A fazenda dela não cabe ali sem
 inventar um cliente que é a própria empresa.
 
 A tentação óbvia — e errada — é ir empurrando tabela para dentro do `agro` até ele virar um
@@ -123,6 +123,6 @@ justamente o atalho entre o ramo e os módulos.
   nenhuma fatia começa antes das respostas da entrevista.
 
 **O que invalidaria esta decisão**
-- Se a entrevista mostrar que a mãe não controla gado, `pecuaria` não nasce e `fazenda`
+- Se a entrevista mostrar que ela não controla gado, `pecuaria` não nasce e `fazenda`
   absorve o resto.
 - Se ela não tiver máquina própria, `frota` espera a distribuidora pedir.

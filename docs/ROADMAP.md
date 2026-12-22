@@ -443,7 +443,7 @@ só e é quase todo dado-semente. O peso está na base compartilhada, que vem pr
 
 ## Fase 5.5 — Gestão da fazenda (produtor rural)
 
-Usuária real disponível: a mãe do dono do projeto vai administrar a roça do avô. É o
+Usuária real disponível: uma produtora vai assumir a administração de uma fazenda. É o
 segundo módulo do projeto com gente de verdade do lado, como a pulverização teve o talão da
 AgroDrone — e o método é o mesmo, documento em mãos antes de modelar.
 
@@ -454,8 +454,13 @@ Levantamento: `docs/discovery/agro-gestao-da-fazenda.md`.
 nota do produtor) e a seção 7 do discovery lista o que não pode ser inventado.
 
 - [x] Perfil `produtor-rural`, com os módulos que já existem
-- [ ] **Entrevista com a produtora** — as 23 perguntas da seção 8 do discovery, e o caderno
-      de controle dela em mãos
+- [x] **Primeira rodada com a produtora**, em 20/11/2026 — seção 8.1 do discovery. Caiu a
+      pergunta 5, e a resposta muda o método: **não existe documento para partir**, a
+      propriedade é tocada de memória
+- [ ] Confirmar as três que sobraram e mudam desenho: quem é o produtor fiscal, se quem
+      administra está longe da propriedade, e se ela espera programa instalado
+- [ ] **Prestação de contas a coproprietário** — o requisito que o pedido inicial não tinha,
+      descrito na seção 7.1 do discovery
 - [ ] Resolver as duplicações que já existem, antes de crescer por cima delas:
   - [ ] `agro_client` → passa a usar o módulo `clientes`
   - [ ] `agro_product` → vira extensão do produto do `comercial`
