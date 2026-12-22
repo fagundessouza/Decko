@@ -122,12 +122,22 @@ dentro para fazer isso, e a empresa inteira fica sem entrada. Daí este comando:
 
 ```bash
 sudo bash -c 'set -a; . /etc/decko/decko.env; set +a; cd /opt/decko/app \
-  && sudo -E -u decko .venv/bin/decko-admin senha --tenant-slug <empresa> --email <e-mail>'
+  && sudo -E -u decko env HOME=/opt/decko \
+       .venv/bin/decko-admin senha --tenant-slug <empresa> --email <e-mail>'
 ```
 
-A volta pelo `sudo` duas vezes tem motivo: `/etc/decko/decko.env` é 600 do root — quem lê
-é o systemd —, então o arquivo é lido como root e só depois o comando desce para o usuário
-`decko`, que é quem o serviço usa. Para ver as empresas, troque `senha ...` por `status`.
+Duas coisas nessa linha não são enfeite, e as duas custaram erro antes de ficarem aqui.
+
+A volta pelo `sudo` duas vezes: `/etc/decko/decko.env` é 600 do root — quem o lê é o
+systemd —, então o arquivo é lido como root e só depois o comando desce para o usuário
+`decko`, que é quem o serviço usa.
+
+E o `HOME=/opt/decko`: sem ele, o `sudo -E` preserva o `HOME` do root, e o driver do
+PostgreSQL vai procurar certificado de cliente em `/root/.postgresql/` — para onde o
+usuário `decko` não enxerga. O comando morre em `PermissionError` antes de tocar no banco,
+e o erro não diz nada sobre `HOME`.
+
+Para ver as empresas, troque `senha ...` por `status`.
 
 Ele pergunta a senha nova no terminal — nunca por argumento, que ficaria no histórico do
 shell e na lista de processos. A pessoa troca essa senha ao entrar, as sessões abertas
