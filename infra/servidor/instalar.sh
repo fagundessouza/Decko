@@ -231,16 +231,63 @@ systemctl enable --now decko-api.service decko-backup.timer decko-vigia.timer >/
 if [ -n "$NGINX_HOST" ]; then
     passo "nginx para $NGINX_HOST"
     apt-get install -y -qq nginx >/dev/null
+    command -v certbot >/dev/null || apt-get install -y -qq certbot >/dev/null
 
-    # Primeiro em HTTP puro: o certbot precisa responder ao desafio antes de existir
-    # certificado, e um bloco que ja referencia .pem inexistente impede o nginx de subir.
-    cat > /etc/nginx/sites-available/decko.conf <<NGINX
+    # Validacao por webroot, e nao pelo plugin do nginx.
+    #
+    # Nao e preferencia: e o que esta estabelecido nesta maquina. Os certificados que ja
+    # existem aqui foram emitidos assim, com /var/www/acme, e a renovacao automatica deles
+    # depende disso. Trazer um segundo mecanismo faria dois jeitos de renovar certificado
+    # no mesmo servidor, e o que quebra calado e sempre o que ninguem lembra que existe.
+    ACME=/var/www/acme
+    mkdir -p "$ACME"
+    chown -R www-data:www-data "$ACME" 2>/dev/null || true
+
+    escreve_bloco_http() {
+        cat > /etc/nginx/sites-available/decko.conf <<NGINX
 server {
     listen 80;
     listen [::]:80;
     server_name $NGINX_HOST;
 
-    # A API aceita planilha de voo e PDF; o padrao de 1 MB do nginx recusaria em silencio.
+    # A validacao do certificado fica na 80 e nao redireciona: o desafio precisa ser
+    # servido em HTTP puro, inclusive na renovacao, quando o resto ja e HTTPS.
+    location ^~ /.well-known/acme-challenge/ {
+        root $ACME;
+        default_type "text/plain";
+    }
+
+    location / {
+        return 301 https://\$host\$request_uri;
+    }
+}
+NGINX
+    }
+
+    # `http2 on;` so existe a partir do nginx 1.25.1. Em 1.24, que e o que o Ubuntu 24.04
+    # traz, a forma e `listen 443 ssl http2;` — e a diretiva solta derruba a configuracao
+    # inteira com "unknown directive", levando os vizinhos junto no proximo reload.
+    versao_nginx=$(nginx -v 2>&1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1)
+    if [ "$(printf '%s\n1.25.1\n' "$versao_nginx" | sort -V | head -1)" = "1.25.1" ]; then
+        HTTP2="    http2 on;"
+    else
+        HTTP2=""
+    fi
+
+    escreve_bloco_https() {
+        cat >> /etc/nginx/sites-available/decko.conf <<NGINX
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+$HTTP2
+    server_name $NGINX_HOST;
+
+    ssl_certificate     /etc/letsencrypt/live/$NGINX_HOST/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/$NGINX_HOST/privkey.pem;
+
+    # A API aceita planilha de voo e PDF do receituario; o padrao de 1 MB do nginx
+    # recusaria os dois com um 413 que nao explica nada a quem esta no campo.
     client_max_body_size 25m;
 
     location / {
@@ -250,23 +297,45 @@ server {
         proxy_set_header X-Real-IP         \$remote_addr;
         proxy_set_header X-Forwarded-For   \$proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto \$scheme;
+        # A importacao de voo le planilha inteira antes de responder; 60s do padrao
+        # cortaria o pedido no meio e o operador veria "erro" num processo que deu certo.
         proxy_read_timeout 120s;
     }
 }
 NGINX
+    }
+
+    escreve_bloco_http
     ln -sf /etc/nginx/sites-available/decko.conf /etc/nginx/sites-enabled/decko.conf
     nginx -t >/dev/null && systemctl reload nginx
 
     if [ ! -d "/etc/letsencrypt/live/$NGINX_HOST" ]; then
-        command -v certbot >/dev/null || apt-get install -y -qq certbot python3-certbot-nginx >/dev/null
+        # Um `if`, e nao expansao condicional: `${VAR:-padrao}` devolve o VALOR quando a
+        # variavel esta preenchida, e o e-mail virava argumento solto para o certbot.
         if [ -n "$EMAIL_CERT" ]; then
-            certbot --nginx -d "$NGINX_HOST" --non-interactive --agree-tos -m "$EMAIL_CERT" --redirect
+            certbot certonly --webroot -w "$ACME" -d "$NGINX_HOST" \
+                --non-interactive --agree-tos -m "$EMAIL_CERT" --no-eff-email
         else
-            echo "  AVISO: sem --email, o certificado nao foi emitido."
-            echo "  Rode:  certbot --nginx -d $NGINX_HOST --redirect"
+            certbot certonly --webroot -w "$ACME" -d "$NGINX_HOST" \
+                --non-interactive --agree-tos --register-unsafely-without-email
         fi
     else
         echo "  certificado ja existe; nada a emitir"
+    fi
+
+    if [ -d "/etc/letsencrypt/live/$NGINX_HOST" ]; then
+        escreve_bloco_https
+        # O `echo` depende do teste passar. Dizer "https de pe" depois de uma
+        # configuracao recusada e a mentira que faz alguem so descobrir pelo cliente.
+        if nginx -t >/dev/null 2>&1 && systemctl reload nginx; then
+            echo "  https de pe"
+        else
+            echo "  ERRO: a configuracao do nginx foi recusada. Detalhe:" >&2
+            nginx -t 2>&1 | sed 's/^/    /' >&2
+            exit 1
+        fi
+    else
+        echo "  AVISO: sem certificado, o bloco ficou so em HTTP."
     fi
 fi
 
