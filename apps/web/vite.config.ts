@@ -22,7 +22,10 @@ export default defineConfig({
       /* "prompt", e não "autoUpdate": o alvo inclui PDV, e atualização que recarrega
        * sozinha pode cair no meio de uma venda. Quem escolhe a hora é quem está operando. */
       registerType: "prompt",
-      includeAssets: ["favicon.svg", "icons.svg"],
+      /* `icons.svg` saiu daqui em 22/12/2026 junto com o arquivo: os icones de modulo
+       * viraram SVG dentro do pacote, e apontar para um arquivo que nao existe mais e
+       * configuracao morta esperando confundir quem ler depois. */
+      includeAssets: ["favicon.svg"],
       manifest: {
         name: "Decko",
         short_name: "Decko",
@@ -39,6 +42,11 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ["**/*.{js,css,html,svg,png,woff2}"],
+        /* O `og.png` fica de fora, e e por isso que esta linha existe: sao 193 KB que so
+         * o robo do WhatsApp busca, uma vez, ao desdobrar o link. Guardado no aparelho
+         * ele seria 193 KB baixados e ocupados em todo celular fraco e todo PC de caixa
+         * para uma imagem que ninguem ali ve. Leveza e requisito, nao detalhe. */
+        globIgnores: ["**/og.png"],
         /* Qualquer caminho abre o index guardado: a navegação é por estado, e sem isto
          * recarregar a página fora da raiz falharia justamente quando não há rede. */
         navigateFallback: "index.html",
