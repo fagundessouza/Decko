@@ -1,5 +1,18 @@
 @import "tailwindcss";
 
+/* Diz ao Tailwind para varrer os componentes compartilhados.
+ *
+ * Sem esta linha ele so acha as classes escritas dentro do aplicativo que importa a
+ * folha, e as que so existem aqui em `packages/ui` nunca sao geradas. O sintoma engana:
+ * o componente aparece quase certo, porque as classes que ele divide com o aplicativo
+ * foram geradas por causa do aplicativo. O que some e o que e exclusivo daqui —
+ * `inline-flex` e `gap-1.5` no selo, por exemplo, que o deixavam com o simbolo colado no
+ * texto e o `display` caindo para `inline`.
+ *
+ * Medido em 22/12/2026: a folha do painel tinha 22 kB contra 42 kB a do app do cliente,
+ * e o painel so nao parecia quebrado porque suas proprias telas usam classes parecidas. */
+@source "./";
+
 /* Fonte hospedada no projeto, não em CDN: o PDV precisa abrir sem internet. */
 /* Geist, declarada à mão em vez de `@import "@fontsource-variable/geist"`.
    O pacote traz cirílico, cirílico estendido e vietnamita junto. O navegador só baixa o

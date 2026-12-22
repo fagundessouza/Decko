@@ -6,9 +6,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
  * assim. Por isso cada teste recarrega os módulos — o estado que guarda "há versão
  * esperando" mora no módulo, e sobreviveria de um teste para o outro.
  *
- * As asserções são sobre `textContent` cru, e não com os matchers do jest-dom:
- * `vi.resetModules()` desfaz o registro que o `setupTests` faz uma vez, e `toHaveTextContent`
- * deixaria de existir no meio do arquivo. */
+ * As asserções são sobre `textContent` cru porque o projeto não usa jest-dom: nem este app
+ * nem o painel o instalam, e nenhum `setupTests` registra os matchers dele. */
 describe("AtualizacaoDisponivel", () => {
   beforeEach(() => {
     vi.resetModules();

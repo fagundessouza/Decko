@@ -75,9 +75,31 @@ export function brl(value: string | number | null | undefined): string {
   return parsed.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
 
-/** Data ISO (aaaa-mm-dd) como dd/mm/aaaa, sem passar por Date para não deslocar o fuso. */
+/** Data ISO (aaaa-mm-dd) como dd/mm/aaaa, sem passar por Date para não deslocar o fuso.
+ *
+ * Só para data **sem hora**: a função reparte a string nos hífens, então um instante como
+ * `2026-12-22T17:52:49Z` sai como `22T17:52:49Z/12/2026`. Para instante existe
+ * `dateTimeBr`. */
 export function dateBr(iso: string | null): string {
   if (!iso) return "—";
   const [ano, mes, dia] = iso.split("-");
   return `${dia}/${mes}/${ano}`;
+}
+
+/** Instante ISO como dd/mm/aaaa hh:mm, no fuso de quem está olhando.
+ *
+ * Aqui o `Date` entra de propósito, ao contrário de `dateBr`: o servidor grava em UTC, e
+ * quem lê quer saber a hora do relógio dele. Uma data de calendário não tem esse problema
+ * — e passá-la pelo `Date` é que a deslocaria um dia. */
+export function dateTimeBr(iso: string | null): string {
+  if (!iso) return "—";
+  const quando = new Date(iso);
+  if (Number.isNaN(quando.getTime())) return "—";
+  return quando.toLocaleString("pt-BR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 }

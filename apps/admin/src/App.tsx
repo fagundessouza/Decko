@@ -3,8 +3,11 @@ import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { ApiError, login, logout, restoreSession, type SessionInfo } from "@decko/base";
 import { Alert, Button, Card, TextField } from "@decko/ui";
 
-import { Shell } from "./components/Shell";
+import { Shell, type View } from "./components/Shell";
 
+const LeadsPage = lazy(() =>
+  import("./pages/LeadsPage").then((m) => ({ default: m.LeadsPage })),
+);
 const MeusClientesPage = lazy(() =>
   import("./pages/MeusClientesPage").then((m) => ({ default: m.MeusClientesPage })),
 );
@@ -12,7 +15,7 @@ const AssinaturasPage = lazy(() =>
   import("./pages/AssinaturasPage").then((m) => ({ default: m.AssinaturasPage })),
 );
 
-type View = "home" | "meusClientes" | "assinaturas";
+
 
 /* O painel de quem vende o Decko.
  *
@@ -44,6 +47,7 @@ export default function App() {
     <Shell nome={info.user.full_name} onSair={sair}>
       {(view: View, irPara) => (
         <Suspense fallback={null}>
+          {view === "leads" && <LeadsPage onBack={() => irPara("home")} />}
           {view === "meusClientes" && <MeusClientesPage onBack={() => irPara("home")} />}
           {view === "assinaturas" && <AssinaturasPage onBack={() => irPara("home")} />}
         </Suspense>

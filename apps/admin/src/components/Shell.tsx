@@ -2,9 +2,19 @@ import { useState, type ReactNode } from "react";
 
 import { theme } from "@decko/base";
 
-type View = "home" | "meusClientes" | "assinaturas";
+/* Exportado porque o `App` tambem precisa dele para despachar a tela. Duas copias deste
+ * tipo, uma em cada arquivo, compilavam sem erro ate alguem acrescentar uma area num so
+ * lado — e o compilador entao reclamava de "dois tipos com o mesmo nome", que nao e a
+ * frase que explica o que houve. */
+export type View = "home" | "leads" | "meusClientes" | "assinaturas";
 
 const AREAS: { chave: Exclude<View, "home">; titulo: string; descricao: string }[] = [
+  /* Primeiro na lista de proposito: e o unico que tem gente esperando do outro lado. */
+  {
+    chave: "leads",
+    titulo: "Pedidos de contato",
+    descricao: "Quem pediu para falar com um consultor pela página pública.",
+  },
   {
     chave: "meusClientes",
     titulo: "Meus clientes",

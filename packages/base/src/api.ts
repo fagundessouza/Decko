@@ -407,10 +407,54 @@ export interface EmpresaDaPlataforma {
   created_at: string;
 }
 
+/** Um pedido de contato vindo da página pública.
+ *
+ * `consentimento_em` é separado de `created_at` de propósito: o que a LGPD pede é a prova
+ * de **quando** a pessoa concordou, e essa prova não pode depender de a linha ter sido
+ * gravada no mesmo instante. `atendido_em` nulo é quem ainda espera resposta. */
+export interface LeadDaPlataforma {
+  id: string;
+  nome: string;
+  empresa: string | null;
+  email: string;
+  telefone: string | null;
+  segmento: string | null;
+  mensagem: string | null;
+  origem: string | null;
+  created_at: string;
+  consentimento_em: string;
+  atendido_em: string | null;
+  observacao: string | null;
+}
+
 /** A área de quem vende o Decko. Responde 404 para quem não tem a marca: 403 confirmaria
  *  que ela existe. */
 export const plataforma = {
   empresas: (): Promise<EmpresaDaPlataforma[]> => authedJson("/core/plataforma/empresas"),
+
+  /** Os pedidos de contato, do mais novo para o mais antigo. */
+  leads: (pendentes = false): Promise<LeadDaPlataforma[]> =>
+    authedJson(`/core/plataforma/leads${pendentes ? "?pendentes=true" : ""}`),
+
+  /** Marca que alguém já falou com a pessoa, e o que ficou combinado. */
+  marcarLead: (
+    id: string,
+    mudanca: { atendido: boolean; observacao?: string | null },
+  ): Promise<LeadDaPlataforma> =>
+    authedJson(`/core/plataforma/leads/${id}`, { method: "PUT", body: mudanca }),
+
+  /* A planilha vem como blob, e não como link direto, porque a rota exige o cabeçalho de
+   * autenticação — um `<a href>` sairia sem ele e traria 404. Mesmo caminho do exportador
+   * da consolidação do agro. */
+  baixarLeadsCsv: async (): Promise<void> => {
+    const resposta = await authedRequest("/core/plataforma/leads.csv");
+    const url = URL.createObjectURL(await resposta.blob());
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `leads-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  },
 };
 
 /** Quem já consegue assumir a estação pelo PIN. */
