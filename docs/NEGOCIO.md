@@ -165,7 +165,7 @@ Essa ausência é a razão de este documento existir.
 | Bloqueio | O que há hoje | O que falta |
 |---|---|---|
 | **Cadastro de empresa** | `decko-admin bootstrap`, no terminal de quem mantém o sistema | Ninguém assina sozinho. Para SaaS isso é bloqueio absoluto. A ausência da rota é **deliberada** (`CONTRIBUTING.md`: não deixar cadastro aberto na internet), então o que falta é o fluxo de assinatura com dono responsável, não só a rota |
-| **Implantação** | **Resolvido.** `infra/tvbox/` instala tudo num comando, com túnel nomeado em `api.decko.app.br` desde 13/11/2026 | O domínio deixou de ser bloqueio. Falta decidir **onde produção mora**: a caixa é de casa, e uma queda de energia ou de internet dela é uma queda do cliente |
+| **Implantação** | **Resolvido em 22/12/2026.** Produção numa VM da Oracle em São Paulo, com nginx e Let's Encrypt — `infra/servidor/`. A caixa de casa virou homologação | Confirmar o backup remoto nesta VM: hoje a cópia está só no disco dela |
 | **Backup e restauração** | **Resolvido em 13/11/2026.** Cópia diária que recusa dump ilegível, restauração conferida, e a cópia sai da máquina cifrada com AES256 | Conferir que o destino remoto está de fato configurado na caixa, e não só disponível no script |
 | **Cobrança** | Módulo `assinaturas` existe: plano, assinante, cobrança mensal e a regra de inadimplência inteira | Falta meio de pagamento. O **como** está decidido na `docs/adr/0017-meios-de-pagamento.md`; o **com quem**, não |
 | **Suporte** | Nada | Canal, horário e o que acontece quando o caixa para às 18h de sábado |

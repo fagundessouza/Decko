@@ -1,5 +1,13 @@
 # Implantação num servidor ARM pequeno
 
+> **Esta máquina deixou de ser a produção em 22/12/2026.** A produção foi para uma VM da
+> Oracle, e o caminho de lá está em `infra/servidor/`. A caixa fica como **homologação**,
+> servindo o ramo `staging` — e o que está escrito abaixo continua valendo para ela.
+>
+> O motivo da mudança não foi defeito: a instalação num comando funcionou, o túnel
+> funcionou, o backup funcionou. É que produção numa casa depende da energia e da internet
+> daquela casa, e isso não se explica a cliente pagante.
+
 O caso que originou esta pasta: um TV box Amlogic S912 com Armbian bookworm, **1,7 GB de
 RAM**, 14 GB de memória interna e um pendrive de 58 GB. Serve para qualquer máquina ARM ou
 x86 pequena rodando Debian 12.
