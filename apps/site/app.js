@@ -102,6 +102,18 @@ formulario?.addEventListener("submit", async (evento) => {
       "Recebido. A gente entra em contato pelo WhatsApp ou e-mail que você deixou.",
       "certo",
     );
+
+    /* O evento sai **depois** do 201, e não no clique do botão: clique conta intenção,
+     * e o que interessa saber é quantos pedidos chegaram de verdade. Medir o clique
+     * faria a campanha parecer melhor do que foi toda vez que a API recusasse.
+     *
+     * `window.gtag` só existe se a pessoa aceitou a medição — ver o fim deste arquivo.
+     * Nada do que ela digitou vai junto: só o ramo escolhido e de onde ela veio, que não
+     * identificam ninguém. */
+    window.gtag?.("event", "gerar_lead", {
+      segmento: corpo.segmento || "nao-informado",
+      origem: corpo.origem || "direto",
+    });
   } catch {
     // Sem rede, ou API fora. Não existe recado honesto além deste.
     dizer(
@@ -133,3 +145,126 @@ for (const dialogo of document.querySelectorAll("dialog")) {
     fecha.addEventListener("click", () => dialogo.close());
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * Medição de visitas, e o aviso que ela obriga.
+ *
+ * O Google Analytics grava cookie, e cookie de medição não é "estritamente
+ * necessário": a ANPD e a LGPD pedem consentimento antes, não depois. Então nada é
+ * carregado até a pessoa decidir — o `gtag` nem chega a ser baixado. É o oposto do
+ * padrão do mercado, que grava primeiro e avisa com uma tarja depois.
+ *
+ * A escolha mora em `localStorage`, e não em cookie: guardar a recusa num cookie seria
+ * gravar justamente o que a pessoa acabou de recusar.
+ * ------------------------------------------------------------------------- */
+
+const MEDICAO = "G-4GQD79JE6S";
+const ESCOLHA = "decko-medicao";
+
+/** A pessoa pediu para não ser rastreada no próprio navegador?
+ *
+ * Quem liga isso já respondeu a pergunta, e perguntar de novo numa tarja é fingir que
+ * não ouviu. Nestes casos o aviso não aparece e o Analytics não carrega. */
+function pediuParaNaoSeguir() {
+  return (
+    navigator.doNotTrack === "1" ||
+    window.doNotTrack === "1" ||
+    navigator.globalPrivacyControl === true
+  );
+}
+
+function carregarMedicao() {
+  if (document.getElementById("ga-tag")) return;
+
+  const tag = document.createElement("script");
+  tag.id = "ga-tag";
+  tag.async = true;
+  tag.src = `https://www.googletagmanager.com/gtag/js?id=${MEDICAO}`;
+  document.head.appendChild(tag);
+
+  window.dataLayer = window.dataLayer || [];
+  // Precisa ser `arguments`, e não `(...args)`: o gtag lê o objeto `arguments` cru que
+  // empilhamos, e uma lista comum chega como um argumento só, do tipo errado.
+  window.gtag = function gtag() {
+    // eslint-disable-next-line prefer-rest-params
+    window.dataLayer.push(arguments);
+  };
+  /* `anonymize_ip` não existe mais no GA4 — ele já corta o IP sempre, e passar a opção
+   * antiga só daria a falsa sensação de ter feito algo. O que dá para escolher é não
+   * deixar o Google usar estes dados para anúncio.
+   *
+   * Vai por `set`, **antes** do `js` e do `config`, e não só dentro do `config`: medido em
+   * 22/12/2026, dentro do `config` a primeira visita ainda saiu com `npa=0` na chamada
+   * para o Google — ou seja, personalização de anúncio permitida. O `set` vale para tudo
+   * que vier depois, e aí o `npa=1` aparece já na primeira. */
+  window.gtag("set", "allow_google_signals", false);
+  window.gtag("set", "allow_ad_personalization_signals", false);
+  window.gtag("js", new Date());
+  window.gtag("config", MEDICAO);
+}
+
+function guardarEscolha(valor) {
+  try {
+    localStorage.setItem(ESCOLHA, valor);
+  } catch {
+    // Navegação anônima com armazenamento bloqueado. A escolha vale para esta visita.
+  }
+}
+
+function escolhaGuardada() {
+  try {
+    return localStorage.getItem(ESCOLHA);
+  } catch {
+    return null;
+  }
+}
+
+function mostrarAviso() {
+  const caixa = document.createElement("div");
+  caixa.className = "aviso-medicao";
+  caixa.setAttribute("role", "dialog");
+  caixa.setAttribute("aria-label", "Aviso sobre medição de visitas");
+  caixa.innerHTML = `
+    <p>
+      Este site pode medir visitas com o Google Analytics, para saber o que traz gente até
+      aqui. Enquanto você não decidir, nada é gravado no seu aparelho.
+      <a href="/privacidade#cookies">Como funciona</a>
+    </p>
+    <div class="aviso-medicao__botoes">
+      <button type="button" data-medicao="sim" class="botao botao--pequeno">Aceitar</button>
+      <button type="button" data-medicao="nao" class="botao botao--pequeno botao--vazado">
+        Agora não
+      </button>
+    </div>`;
+
+  for (const botao of caixa.querySelectorAll("[data-medicao]")) {
+    botao.addEventListener("click", () => {
+      const resposta = botao.dataset.medicao;
+      guardarEscolha(resposta);
+      if (resposta === "sim") carregarMedicao();
+      caixa.remove();
+    });
+  }
+
+  document.body.appendChild(caixa);
+}
+
+if (!pediuParaNaoSeguir()) {
+  const jaRespondeu = escolhaGuardada();
+  if (jaRespondeu === "sim") carregarMedicao();
+  else if (jaRespondeu !== "nao") mostrarAviso();
+}
+
+/* O botão da política, para a pessoa mudar de ideia. Retirar o consentimento tem que ser
+ * tão fácil quanto dar — é o art. 8º, §5º da LGPD, e seria estranho a política falar
+ * disso e não oferecer o caminho. */
+document.getElementById("mudar-medicao")?.addEventListener("click", () => {
+  guardarEscolha("nao");
+  document.getElementById("ga-tag")?.remove();
+  const recado = document.getElementById("recado-medicao");
+  if (recado) {
+    recado.textContent =
+      "Pronto: a medição está desligada neste aparelho. Os cookies que o Google já tiver " +
+      "gravado saem pela limpeza de dados do seu navegador.";
+  }
+});

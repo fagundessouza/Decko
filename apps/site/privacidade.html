@@ -192,10 +192,12 @@
               inventar um nesta página.
             </li>
             <li>
-              <strong>O dado fica no Brasil.</strong> O servidor do Decko — aplicação e banco —
-              roda em São Paulo. A página em si é servida pela Vercel, empresa americana, cuja
-              borda que atende o Brasil também fica em São Paulo; o conteúdo do formulário passa
-              por ela a caminho do servidor e é guardado só lá.
+              <strong>O seu pedido de contato fica no Brasil.</strong> O servidor do Decko —
+              aplicação e banco — roda em São Paulo. A página em si é servida pela Vercel,
+              empresa americana, cuja borda que atende o Brasil também fica em São Paulo; o
+              conteúdo do formulário passa por ela a caminho do servidor e é guardado só lá.
+              Os dados de navegação da medição, esses sim, vão para servidores do Google fora
+              do país — e só existem se você aceitar.
             </li>
           </ul>
         </div>
@@ -205,21 +207,60 @@
         <div class="faixa faixa--estreita">
           <h2>Com quem é compartilhado</h2>
           <p class="secao__texto">
-            Com ninguém. Seu dado não é vendido, não é trocado, não alimenta lista de terceiro e
-            não é usado para te perseguir com anúncio. Quem vê o que você escreveu é quem vai te
-            responder.
+            <strong>O que você escreve no formulário não sai daqui.</strong> Não é vendido, não é
+            trocado, não alimenta lista de terceiro e não é usado para te perseguir com anúncio.
+            Quem lê o que você escreveu é quem vai te responder.
+          </p>
+          <p class="secao__texto">
+            Há uma exceção, e ela não envolve o que você digitou: se você aceitar a medição,
+            os dados de <em>navegação</em> — páginas vistas, de onde você chegou, tipo de
+            aparelho — vão para o <strong>Google</strong>, que é quem opera o Analytics. Isso
+            está detalhado na seção de cookies, com o botão para desligar.
           </p>
         </div>
       </section>
 
       <section class="secao secao--escura" id="cookies">
         <div class="faixa faixa--estreita">
-          <h2>Cookies</h2>
+          <h2>Cookies e medição</h2>
           <p class="secao__texto">
-            Esta página não grava cookie nenhum e não carrega rastreador de terceiro. Se isso
-            mudar — por exemplo, para medir quantas pessoas chegam aqui — esta seção muda junto, na
-            mesma alteração, e o aviso aparece antes de qualquer cookie ser gravado.
+            Esta página usa o <strong>Google Analytics</strong> para contar visitas e entender o
+            que traz gente até aqui. Ele grava cookie — e por isso só entra em funcionamento
+            depois que você aceita. Enquanto você não responde ao aviso, o programa do Google
+            nem chega a ser baixado para o seu aparelho: não é um aviso que comunica o que já
+            foi feito, é uma pergunta feita antes.
           </p>
+          <ul class="lista">
+            <li>
+              <strong>Se o seu navegador pede para não ser seguido</strong> (opção "Do Not Track"
+              ou Global Privacy Control), o aviso nem aparece e a medição não carrega. Você já
+              respondeu, e perguntar de novo seria fingir que não ouvimos.
+            </li>
+            <li>
+              <strong>A sua resposta fica no próprio aparelho</strong>, no armazenamento local do
+              navegador, e não num cookie — guardar uma recusa num cookie seria gravar
+              exatamente o que você acabou de recusar.
+            </li>
+            <li>
+              <strong>O Google não usa esses dados para anúncio.</strong> A personalização de
+              publicidade e os sinais de público estão desligados na configuração.
+            </li>
+            <li>
+              <strong>Quando você envia o formulário</strong>, e só então, é registrado um evento
+              dizendo que um pedido de contato chegou, com o ramo escolhido e a origem da
+              visita. O que você escreveu — nome, e-mail, telefone, mensagem — não vai para o
+              Google.
+            </li>
+          </ul>
+          <div class="quadro">
+            <p class="quadro__titulo">Mudou de ideia?</p>
+            <p>
+              <button type="button" id="mudar-medicao" class="botao botao--pequeno">
+                Desligar a medição neste aparelho
+              </button>
+            </p>
+            <p id="recado-medicao" role="status" aria-live="polite"></p>
+          </div>
         </div>
       </section>
 
