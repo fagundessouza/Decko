@@ -37,7 +37,6 @@ fundo = arte.filter(ImageFilter.GaussianBlur(radius=60))
 
 def recortar(caixa):
     """Recorta a caixa e devolve RGBA com o fundo claro virado em transparência."""
-    x0, y0, x1, y1 = caixa
     pedaco = arte.crop(caixa)
     fpedaco = fundo.crop(caixa)
     larg, alt = pedaco.size
@@ -60,8 +59,8 @@ def recortar(caixa):
             cor = []
             for obs, fnd in ((r, fr), (g, fg), (b, fb)):
                 v = (obs - (1 - a) * fnd) / a
-                cor.append(0 if v < 0 else (255 if v > 255 else int(round(v))))
-            ps[x, y] = (cor[0], cor[1], cor[2], int(round(a * 255)))
+                cor.append(0 if v < 0 else (255 if v > 255 else round(v)))
+            ps[x, y] = (cor[0], cor[1], cor[2], round(a * 255))
     return saida
 
 

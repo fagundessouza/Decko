@@ -3,6 +3,11 @@ import { resolve } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+/* Lido do disco, e nao por `import ... ?raw`: o plugin do Tailwind intercepta todo `.css`
+ * e devolve string vazia para o import cru, o que faria este arquivo medir o nada e passar
+ * sem afirmar coisa alguma. Por usar Node, ele e compilado pelo tsconfig.node.json. */
+const TOKENS = readFileSync(resolve(process.cwd(), "../../packages/tokens/tokens.css"), "utf8");
+
 /* O contraste da paleta, medido contra o arquivo de tokens de verdade.
  *
  * Isto existe porque contraste é o tipo de coisa que regride em silêncio: alguém clareia
@@ -14,9 +19,6 @@ import { describe, expect, it } from "vitest";
  * em cima, abaixo do mínimo para texto de tamanho normal.
  *
  * Alvos da WCAG 2.1 AA: 4,5 para texto normal, 3,0 para texto grande, ícone e borda. */
-
-// O vitest roda com a raiz em apps/web; os tokens são do monorepo, dois níveis acima.
-const TOKENS = readFileSync(resolve(process.cwd(), "../../packages/tokens/tokens.css"), "utf8");
 
 /** Lê um token dentro de um bloco. `escopo` vazio é o `:root` do tema claro. */
 function cor(nome: string, escopo: "claro" | "escuro"): string {

@@ -22,5 +22,8 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src"]
+  "include": ["src"],
+  // Mede contraste lendo o arquivo de tokens do disco, entao usa Node e e compilado pelo
+  // tsconfig.node.json, que tem esses tipos. Aqui ele entraria sem `process` nem `fs`.
+  "exclude": ["src/tema.test.ts"]
 }

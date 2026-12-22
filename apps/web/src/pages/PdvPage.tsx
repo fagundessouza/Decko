@@ -25,7 +25,7 @@ import * as balcao from "../lib/balcao";
 import { EVENTO_FILA, type Pendente } from "../lib/fila";
 import { enviarPendentes } from "../lib/sincronia";
 import { financeiro } from "../lib/financeiro";
-import type { ContaRecebimento } from "../lib/financeiro";
+import type { Conta } from "../lib/financeiro";
 import type { Produto } from "../lib/comercial";
 import { brl, num } from "../lib/format";
 import { FORMAS, pdv } from "../lib/pdv";
@@ -118,7 +118,7 @@ export function PdvPage({
   const [achados, setAchados] = useState<Produto[] | null>(null);
 
   const [cobrando, setCobrando] = useState<FormaPagamento | null>(null);
-  const [contas, setContas] = useState<ContaRecebimento[]>([]);
+  const [contas, setContas] = useState<Conta[]>([]);
   /* A conta fica lembrada entre pagamentos da mesma sessão: num balcão o Pix cai quase
    * sempre no mesmo lugar, e escolher a cada venda seria atrito por nada. */
   const [conta, setConta] = useState("");

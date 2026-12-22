@@ -242,7 +242,7 @@ export function FinanceiroPage({ onBack, temCustos = false }: Props) {
                 <div className="min-w-0">
                   <p className="flex flex-wrap items-center gap-2 text-base font-medium text-ink">
                     {despesa.descricao}
-                    {despesa.status === "paga" && <Badge tone="ok">Paga</Badge>}
+                    {despesa.status === "paga" && <Badge tone="success">Paga</Badge>}
                     {despesa.status === "cancelada" && (
                       <Badge tone="warn">Cancelada</Badge>
                     )}
