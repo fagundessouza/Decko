@@ -11,7 +11,7 @@ internet da casa vira queda do cliente.
 |---|---|---|
 | `decko.app.br` | A tela que o cliente abre | Vercel, ramo `main` |
 | `api.decko.app.br` | A API e o banco | **Esta VM** |
-| `web.decko.app.br` | A página de prospecção | Vercel, pasta `apps/site` (ainda não publicada) |
+| `web.decko.app.br` | A página de prospecção | Vercel, pasta `apps/site`, publicada em 22/12/2026 a partir de `main` |
 
 O navegador baixa a tela da Vercel; a tela conversa com a API. Por isso `VITE_API_URL`
 aponta para `api.decko.app.br`, e por isso mover a API foi **um registro de DNS**: a tela
