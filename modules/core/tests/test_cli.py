@@ -55,3 +55,36 @@ def test_recusa_email_antes_de_criar_conta_que_nao_entra(digitado: str) -> None:
     """
     with pytest.raises(BootstrapError):
         recusar_email_que_nao_entra(digitado)
+
+
+def test_limpeza_chega_ate_a_rotina_que_apaga_o_ip(monkeypatch: pytest.MonkeyPatch) -> None:
+    """`decko-admin limpeza` precisa realmente executar a limpeza.
+
+    A função de serviço `esquecer_ip_antigo` existia e estava testada desde 18/11/2026, e
+    **nada a chamava** — nem rota, nem comando, nem tarefa. O IP dos pedidos de contato
+    ficava guardado para sempre, enquanto o modelo e, agora, a política de privacidade
+    publicada dizem que ele some em sessenta dias.
+
+    O teste percorre o caminho de verdade: a linha de comando, o interpretador de
+    argumentos e o despacho para o manipulador. Tirar o subcomando do parser faz falhar
+    aqui, e não só na máquina de produção seis meses depois.
+    """
+    import sys
+
+    from decko_modules.core import cli
+
+    chamou = False
+
+    async def _fingir(_: object) -> int:
+        nonlocal chamou
+        chamou = True
+        return 0
+
+    monkeypatch.setattr(cli, "_run_limpeza", _fingir)
+    # O comando importa os pacotes de módulo antes de despachar, o que toca o disco e a
+    # configuração. Aqui isso não é o assunto.
+    monkeypatch.setattr(cli, "import_packages", lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(sys, "argv", ["decko-admin", "limpeza"])
+
+    assert cli.main() == 0
+    assert chamou, "o subcomando existe mas não chega na rotina de limpeza"

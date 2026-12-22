@@ -32,4 +32,15 @@
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
+  <!--
+    A politica entra no mapa de proposito, com prioridade baixa: nao e pagina de busca, mas
+    e pagina de confianca — quem vai deixar o telefone num formulario costuma conferir ela
+    antes, e o buscador precisa saber que ela existe para mostra-la em "decko privacidade".
+  -->
+  <url>
+    <loc>https://web.decko.app.br/privacidade</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
 </urlset>

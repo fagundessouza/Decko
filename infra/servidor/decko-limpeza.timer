@@ -1,0 +1,12 @@
+[Unit]
+Description=Decko - limpeza diaria do rastro de IP
+
+[Timer]
+# Depois do backup das 03:30, para a copia do dia ainda conter o que foi apagado — se a
+# limpeza errar, o dado de ontem existe em algum lugar.
+OnCalendar=*-*-* 04:30:00
+Persistent=true
+RandomizedDelaySec=600
+
+[Install]
+WantedBy=timers.target

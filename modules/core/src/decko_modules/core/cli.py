@@ -439,6 +439,27 @@ async def _run_plataforma_lista(_: argparse.Namespace) -> int:
     return 0
 
 
+async def _run_limpeza(_: argparse.Namespace) -> int:
+    """Apaga o IP dos pedidos de contato velhos.
+
+    Existe porque a política de privacidade promete isto, e promessa de política precisa de
+    alguém que a cumpra. A função de serviço estava escrita e testada desde 18/11/2026, e
+    **nada a chamava** — nem rota, nem comando, nem tarefa. O IP ficava guardado para
+    sempre, e a frase "guardado por sessenta dias" seria mentira num documento legal.
+
+    Roda por `systemd` na máquina de produção, ao lado do backup. Ver
+    `infra/README.md`.
+    """
+    try:
+        async with SessionFactory() as session, session.begin():
+            quantos = await service.esquecer_ip_antigo(session)
+    finally:
+        await engine.dispose()
+
+    print(f"IP esquecido em {quantos} pedido(s) de contato com mais de {service.DIAS_DE_IP} dias.")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         prog="decko-admin", description="Comandos administrativos do Decko."
@@ -488,6 +509,12 @@ def main() -> int:
         "plataforma-lista", help="Mostra quem administra a plataforma hoje."
     )
     plataforma_lista.set_defaults(handler=_run_plataforma_lista)
+
+    limpeza = sub.add_parser(
+        "limpeza",
+        help="Apaga o IP dos pedidos de contato com mais de sessenta dias.",
+    )
+    limpeza.set_defaults(handler=_run_limpeza)
 
     args = parser.parse_args()
 

@@ -216,6 +216,11 @@ sed "s|postgresql@18-main|postgresql@$PGVER-$PGCLUSTER|g" "$aqui/decko-api.servi
     > /etc/systemd/system/decko-api.service
 chmod 644 /etc/systemd/system/decko-api.service
 
+# A limpeza fala com o banco igual a API, entao o nome do cluster precisa do mesmo conserto.
+sed "s|postgresql@18-main|postgresql@$PGVER-$PGCLUSTER|g" "$aqui/decko-limpeza.service" \
+    > /etc/systemd/system/decko-limpeza.service
+chmod 644 /etc/systemd/system/decko-limpeza.service
+
 install -m 750 "$aqui/decko-backup.sh" /usr/local/sbin/
 install -m 750 "$aqui/decko-testar-restauracao.sh" /usr/local/sbin/
 install -m 750 "$aqui/decko-vigia.sh" /usr/local/sbin/
@@ -223,8 +228,10 @@ install -m 644 "$aqui/decko-backup.service" /etc/systemd/system/
 install -m 644 "$aqui/decko-vigia.service" /etc/systemd/system/
 install -m 644 "$aqui/decko-vigia.timer" /etc/systemd/system/
 install -m 644 "$aqui/decko-backup.timer" /etc/systemd/system/
+install -m 644 "$aqui/decko-limpeza.timer" /etc/systemd/system/
 systemctl daemon-reload
-systemctl enable --now decko-api.service decko-backup.timer decko-vigia.timer >/dev/null
+systemctl enable --now decko-api.service decko-backup.timer decko-vigia.timer \
+    decko-limpeza.timer >/dev/null
 
 # ---------------------------------------------------------------- 5. nginx e certificado
 

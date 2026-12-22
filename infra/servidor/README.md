@@ -147,6 +147,24 @@ Não concede poder novo: quem opera esta máquina já alcança o banco. O que el
 caminho auditado para um poder que já existia. Motivos em
 `docs/adr/0027-recuperacao-de-acesso.md`.
 
+## A limpeza do rastro de IP
+
+Todo dia às 04:30 o `decko-limpeza.timer` dispara `decko-admin limpeza`, que apaga o
+endereço de IP dos pedidos de contato com mais de sessenta dias e mantém o resto do pedido
+intacto.
+
+Existe porque a política de privacidade em `web.decko.app.br/privacidade` promete isso, e
+promessa publicada precisa de alguém que a cumpra. A função estava escrita e testada desde
+18/11/2026 e **nada a chamava** — o IP ficava guardado para sempre.
+
+Roda depois do backup das 03:30 de propósito: se a limpeza errar, o dado do dia anterior
+ainda existe cifrado no Object Storage.
+
+```bash
+systemctl list-timers decko-limpeza.timer
+journalctl -u decko-limpeza.service -n 20
+```
+
 ## O que ainda falta aqui
 
 - **Limpar as regras de SSH antigas** na lista de segurança da Oracle. Há `/32` de IPs

@@ -1,0 +1,24 @@
+[Unit]
+Description=Decko - esquecer o IP dos pedidos de contato velhos
+Documentation=https://github.com/fagundessouza/Decko
+Requires=postgresql@18-main.service
+After=postgresql@18-main.service
+
+[Service]
+Type=oneshot
+User=decko
+Group=decko
+WorkingDirectory=/opt/decko/app
+Environment=HOME=/opt/decko
+EnvironmentFile=/etc/decko/decko.env
+ExecStart=/usr/local/bin/uv run --frozen --no-dev decko-admin limpeza
+
+# Mesmo cerco da API: isto toca o banco, e nada mais precisa tocar.
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/opt/decko
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes

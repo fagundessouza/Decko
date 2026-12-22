@@ -500,6 +500,10 @@ summary:focus-visible {
   accent-color: var(--verde);
   flex: none;
 }
+.aceite__nota {
+  margin: 0.2rem 0 0;
+  font-size: 0.85rem;
+}
 
 .recado {
   grid-column: 1 / -1;
