@@ -520,6 +520,41 @@ nota do produtor) e a seção 7 do discovery lista o que não pode ser inventado
 - [ ] Módulo `pecuaria`: sanidade — vacina com lote do frasco, vermifugação, carência
 - [ ] `agro`: o veículo aplicador deixa de ser só aeronave (drone, autopropelido, avião)
 
+## Fase 5.6 — Núcleo de serviço, e as duas verticais que faltam
+
+Pedido em 22/12/2026, com **dois prestadores reais de Goiânia** do lado da prestação de
+serviço e uma **bióloga com CRBio** do lado da dedetização — a empresa dela está nascendo
+agora, o que permite acompanhar a operação desde o dia zero.
+
+Levantamento: `docs/discovery/servicos-prestacao-em-campo.md` e
+`docs/discovery/detetizacao-controle-de-pragas.md`.
+
+**A descoberta que organiza as duas:** o módulo `agro` já foi construído para uma
+prestadora de serviço. Cliente, local, ordem de serviço, executor em campo, documento
+técnico e aceite assinado já existem — com nome agrícola. Pulverização, encanamento e
+dedetização são a mesma planta.
+
+**Nada começa antes do ADR da seção 9 do primeiro discovery**, que decide se `agro` passa
+a depender de um núcleo `servicos` ou se a duplicação é aceita por ora. É mexer em módulo
+que já está em produção e tem usuário.
+
+- [ ] **ADR: `servicos` como núcleo, e o que acontece com o `agro`**
+- [ ] Entrevista com os dois prestadores — seção 10 do discovery. A pergunta 1 (um CNPJ ou
+      dois, entre ferragista e empresa de serviço) muda o modelo sozinha
+- [ ] Entrevista com a responsável técnica — seção 5 do discovery da dedetização, e
+      conferência da RDC 622/2022 no texto oficial
+- [ ] Módulo `servicos`: ordem de serviço genérica, contrato recorrente, orçamento
+- [ ] **Material consumido em campo**, nas duas origens: estoque próprio (já há caminho por
+      `custos_consumo`) e compra de terceiro com comprovante. É a dor que paga o módulo —
+      hoje o prestador fatura menos do que gastou, em serviço que dura meses
+- [ ] Aplicativo de campo: ordens do dia, rota no mapa, início e fim, material, foto,
+      assinatura — e compondo offline, como a venda de balcão (ADR 0022)
+- [ ] Posição nos marcos do serviço. **Rastreamento contínuo em tempo real não cabe em
+      PWA** (seção 3.4), e tem peso de LGPD próprio por ser dado de trabalhador
+- [ ] Módulo `dedetizacao` como vertical: saneante com registro ANVISA, dilução, bloqueio
+      de produto vencido, certificado de execução
+- [ ] Responsável técnico deixa de ser só CREA e passa a aceitar outros conselhos
+
 ## Fase 6 — Camada de inteligência
 
 - [ ] **Preencher o relatório de voo a partir do arquivo do equipamento.** O Nathan pediu

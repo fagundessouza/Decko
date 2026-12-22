@@ -22,6 +22,8 @@ portfólio para vagas no mercado internacional.
 | Cores, tipografia, regras de UX | `docs/BRAND.md` |
 | Requisitos do módulo Agro | `docs/discovery/agro-planejamento-operacional.md` |
 | Escopo da gestão da fazenda, e o que ainda é pergunta | `docs/discovery/agro-gestao-da-fazenda.md` |
+| Requisitos de prestação de serviço em campo | `docs/discovery/servicos-prestacao-em-campo.md` |
+| Dedetização: o que a norma exige, e o que ainda é pergunta | `docs/discovery/detetizacao-controle-de-pragas.md` |
 | Endpoints do módulo Agro e suas permissões | `docs/agro-api.md` |
 | Decisões arquiteturais e seus motivos | `docs/adr/` |
 | Como o Odoo resolve o mesmo problema, e onde divergimos | `docs/benchmark/odoo-20-comparativo.md` |
