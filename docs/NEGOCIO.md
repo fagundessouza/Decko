@@ -5,7 +5,8 @@ Ele não responde *o que isto é, para quem, e o que falta para alguém pagar* �
 justamente a linha que se perde depois de meses dentro do código. Este arquivo existe para
 ela ser reencontrada sem precisar reconstituí-la de memória.
 
-**Última revisão:** 30/10/2026 (ocupações do MEI alteradas no mesmo dia).
+**Última revisão:** 22/12/2026 — auditoria do que existe contra o que falta para o
+cliente usar sozinho. A revisão anterior é de 30/10/2026.
 
 > **Como ler.** As seções 1 a 3 são **o que foi decidido** e vêm do `README.md` e do
 > `CLAUDE.md`. A seção 4 é **fato conferido no repositório**. As seções 5 e 6 separam
@@ -90,6 +91,65 @@ falta.
 Doze ADRs, 570 testes contra banco real, integração contínua verde. A parte difícil de
 construir um Odoo — **ser** um Odoo — está feita.
 
+## 4.1 Dois meses depois — auditoria de 22/12/2026
+
+A tabela acima é de 29/10. Desde então o produto andou muito, e a lista do que falta mudou
+de natureza: **não falta mais mecanismo, falta o que cerca um cliente de verdade.**
+
+| | Em 29/10 | Em 22/12 |
+|---|---|---|
+| Módulos instaláveis | 6 | **9** — entraram `financeiro` completo, `custos` e o perfil de produtor rural |
+| Testes contra banco real | 570 | **992**, mais 264 no front |
+| ADRs | 12 | **26** |
+| Verticais | "uma e meia" | Agro **completo**; base comercial de pé; gestão rural decidida e por construir |
+| Validação em operação real | Nenhuma | **Dado de cliente em produção desde 13/11**, numa caixa própria com túnel nomeado, backup cifrado fora da máquina e religamento automático |
+
+**O agro está pronto como produto.** Planejamento, clima com registro probatório, croqui,
+receituário, assinatura, PDF do documento, relatório mensal consolidado com CSV, importação
+do registro de voo do equipamento com baixa de estoque e horímetro. A Fase 2 do roadmap tem
+um item aberto, e é cache de consulta meteorológica — otimização, não função.
+
+### A lacuna que a auditoria achou, e que não estava em lista nenhuma
+
+**Ninguém recupera o próprio acesso.**
+
+Não existe "esqueci minha senha", não existe redefinição por administrador, e não existe
+e-mail saindo do sistema. As rotas de autenticação são entrar, renovar, sair, trocar a
+própria senha (já logado) e o PIN do balcão.
+
+Enquanto o único usuário é quem construiu o sistema, isso não aparece. **Na primeira vez que
+um funcionário do cliente esquecer a senha, a única saída é o mantenedor abrir um terminal
+na máquina.** Para software vendido a terceiro isso não é um incômodo, é um impedimento — e
+é barato de resolver perto de tudo o mais desta lista.
+
+Ela puxa uma segunda: **nada sai do sistema por e-mail.** O pedido de contato do site cai no
+banco e ninguém é avisado; a recuperação de acesso precisa de e-mail; a cobrança do mês
+também. É uma peça só que destrava três coisas.
+
+### O que está decidido e não construído
+
+Vale separar, porque "tem ADR" soa como "tem produto", e não é o caso:
+
+| Assunto | Decisão | Código |
+|---|---|---|
+| Captura de pagamento no caixa | `docs/adr/0017` — agregador único, módulo próprio, porta invertida | **Nenhum.** Nem o módulo, nem o provedor escolhido |
+| Documento fiscal | `docs/adr/0018` — entidade própria, tributo como linha, guarda o que foi autorizado | **Nenhum** |
+| Gestão rural | `docs/adr/0023`, `0025`, `0026` — três módulos, estoque reaproveitado, custo por centro | `custos` existe; `fazenda`, `pecuaria` e `frota` não |
+
+### Duas coisas que se confundem, e são diferentes
+
+**Cobrar do cliente** (ele paga a assinatura do Decko) é o módulo `assinaturas`, que já tem
+plano, assinante, competência, baixa e a régua de inadimplência inteira. Falta só por onde
+o dinheiro entra.
+
+**Capturar o pagamento do cliente dele** (o freguês paga na maquininha) é o ADR 0017, e é
+outro problema, com outro risco e outro custo.
+
+Automatizar a primeira com ferramenta de fluxo — n8n ou equivalente — é caminho legítimo e
+rápido, porque o volume é baixo e a régua já existe aqui dentro. A segunda não: ela vive no
+caminho crítico do caixa, e orquestrador externo no meio de uma venda é latência e um ponto
+a mais que cai.
+
 ## 5. O que falta para comercializar
 
 Nada desta seção está no `ROADMAP.md`, porque o roadmap é de produto e isto é de operação.
@@ -100,10 +160,11 @@ Essa ausência é a razão de este documento existir.
 | Bloqueio | O que há hoje | O que falta |
 |---|---|---|
 | **Cadastro de empresa** | `decko-admin bootstrap`, no terminal de quem mantém o sistema | Ninguém assina sozinho. Para SaaS isso é bloqueio absoluto. A ausência da rota é **deliberada** (`CONTRIBUTING.md`: não deixar cadastro aberto na internet), então o que falta é o fluxo de assinatura com dono responsável, não só a rota |
-| **Implantação** | **Resolvido em 09/11/2026.** `infra/tvbox/` instala tudo num comando, e o sistema roda num servidor próprio desde então | Falta **domínio**: sem ele o endereço público muda sozinho quando o túnel reinicia, e a tela publicada quebra em silêncio |
-| **Backup e restauração** | **Parcial, em 10/11/2026.** Cópia diária que recusa dump ilegível, e uma restauração de verdade conferida: 38 tabelas e 92 linhas, idênticas à origem | Falta sair da máquina. Dado e cópia estão em dispositivos diferentes, mas no mesmo aparelho: perder o box leva os dois |
+| **Implantação** | **Resolvido.** `infra/tvbox/` instala tudo num comando, com túnel nomeado em `api.decko.app.br` desde 13/11/2026 | O domínio deixou de ser bloqueio. Falta decidir **onde produção mora**: a caixa é de casa, e uma queda de energia ou de internet dela é uma queda do cliente |
+| **Backup e restauração** | **Resolvido em 13/11/2026.** Cópia diária que recusa dump ilegível, restauração conferida, e a cópia sai da máquina cifrada com AES256 | Conferir que o destino remoto está de fato configurado na caixa, e não só disponível no script |
 | **Cobrança** | Módulo `assinaturas` existe: plano, assinante, cobrança mensal e a regra de inadimplência inteira | Falta meio de pagamento. O **como** está decidido na `docs/adr/0017-meios-de-pagamento.md`; o **com quem**, não |
 | **Suporte** | Nada | Canal, horário e o que acontece quando o caixa para às 18h de sábado |
+| **Recuperar acesso** | Nada | "Esqueci minha senha", redefinição por administrador, e o e-mail que as duas exigem. Ver 4.1 — é a lacuna mais barata e a que bate primeiro |
 
 ### 5.2 Bloqueio de produto — só para o lado comércio
 
