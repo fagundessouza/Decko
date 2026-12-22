@@ -83,23 +83,15 @@ async def test_o_hash_gerado_fora_do_laco_vale_para_entrar() -> None:
     assert security.verify_password(SENHA, gerado) is True
 
 
-async def test_duas_conferencias_ao_mesmo_tempo_nao_se_enfileiram(alvo: str) -> None:
-    """Duas pessoas entrando juntas não esperam uma pela outra.
-
-    O ganho de vazão é modesto — o Argon2 já usa quatro threads por conta própria —, mas
-    serializar seria o sintoma de o trabalho ter voltado para o laço.
-    """
-    inicio = asyncio.get_running_loop().time()
-    await asyncio.gather(
-        security.verify_password_async(SENHA, alvo),
-        security.verify_password_async(SENHA, alvo),
-    )
-    juntas = asyncio.get_running_loop().time() - inicio
-
-    inicio = asyncio.get_running_loop().time()
-    await security.verify_password_async(SENHA, alvo)
-    uma = asyncio.get_running_loop().time() - inicio
-
-    # Margem larga de propósito: o que se recusa aqui é o dobro do tempo, que é como
-    # ficaria se as duas voltassem a correr uma depois da outra.
-    assert juntas < uma * 1.8, f"duas conferências levaram {juntas:.3f}s contra {uma:.3f}s"
+# Havia aqui um terceiro teste, que media se duas conferencias ao mesmo tempo somavam
+# menos que o dobro de uma. Removido em 22/12/2026, e nao por estar intermitente: ele
+# afirmava um ganho que o hardware nao pode dar. O Argon2 ja usa quatro threads por conta
+# propria, entao uma unica conferencia ja satura uma maquina de dois a quatro nucleos,
+# que e o tamanho do corredor da esteira; duas em paralelo levam mesmo o dobro, sem que
+# nada tenha voltado para o laco. Passava na maquina de desenvolvimento, com muitos
+# nucleos, e reprovava na esteira — medindo o numero de nucleos, nao o produto.
+#
+# A propriedade que importa continua coberta, e por teste que nao depende de hardware:
+# `test_conferir_senha_deixa_o_laco_respirar` conta os tiques do laco durante o calculo.
+# Com o hash de volta dentro do laco esse numero e **zero**, e foi conferido assim antes
+# de remover daqui — a mutacao foi aplicada e o teste de tique reprovou sozinho.
