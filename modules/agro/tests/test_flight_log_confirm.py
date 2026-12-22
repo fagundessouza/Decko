@@ -413,9 +413,7 @@ async def test_produto_inexistente_e_recusado_antes_de_mexer_no_estoque(
                 _aplicacao(
                     operacao,
                     insumos=[
-                        service.InsumoParaBaixar(
-                            produto_id=uuid.uuid4(), quantidade=Decimal("1")
-                        )
+                        service.InsumoParaBaixar(produto_id=uuid.uuid4(), quantidade=Decimal("1"))
                     ],
                 )
             ],

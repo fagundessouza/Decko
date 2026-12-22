@@ -261,9 +261,7 @@ async def contas_dos_pagamentos(session: AsyncSession, venda: Venda) -> dict[uui
     if not ids:
         return {}
 
-    achadas = await session.execute(
-        select(Conta.id, Conta.nome).where(Conta.id.in_(ids))
-    )
+    achadas = await session.execute(select(Conta.id, Conta.nome).where(Conta.id.in_(ids)))
     # `.all()` materializa as linhas antes do dict: o Result do SQLAlchemy não é um
     # iterável de pares, e `dict(resultado)` estoura.
     return dict(achadas.all())

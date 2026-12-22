@@ -370,11 +370,7 @@ async def test_o_item_do_rascunho_nao_fica_somado_duas_vezes(session: AsyncSessi
     )
 
     linhas = (
-        (
-            await session.execute(
-                select(ItemVenda).where(ItemVenda.venda_id == resultado.venda.id)
-            )
-        )
+        (await session.execute(select(ItemVenda).where(ItemVenda.venda_id == resultado.venda.id)))
         .scalars()
         .all()
     )
@@ -403,11 +399,7 @@ async def test_o_rascunho_nao_sobra_aberto(session: AsyncSession) -> None:
     )
 
     abertas = (
-        (
-            await session.execute(
-                select(Venda).where(Venda.status == StatusVenda.ABERTA)
-            )
-        )
+        (await session.execute(select(Venda).where(Venda.status == StatusVenda.ABERTA)))
         .scalars()
         .all()
     )

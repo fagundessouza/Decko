@@ -77,9 +77,7 @@ async def fazenda() -> AsyncIterator[Fazenda]:
         unidade_id = next(u["id"] for u in unidades.json() if u["nome"] == "Unidade")
 
         try:
-            yield Fazenda(
-                client=http, tenant_id=tenant_id, token=token, unidade_id=str(unidade_id)
-            )
+            yield Fazenda(client=http, tenant_id=tenant_id, token=token, unidade_id=str(unidade_id))
         finally:
             async with SessionFactory() as session, session.begin():
                 await session.execute(delete(Tenant).where(Tenant.id == tenant_id))
@@ -101,9 +99,7 @@ async def _produto(fazenda: Fazenda, nome: str, custo: str | None = "25.00") -> 
     }
     if custo is not None:
         corpo["preco_custo"] = custo
-    criado = await fazenda.client.post(
-        f"{COMERCIAL}/produtos", headers=fazenda.auth, json=corpo
-    )
+    criado = await fazenda.client.post(f"{COMERCIAL}/produtos", headers=fazenda.auth, json=corpo)
     assert criado.status_code == 201, criado.text
     return str(criado.json()["id"])
 
@@ -134,9 +130,7 @@ async def _saldo(fazenda: Fazenda, produto_id: str) -> Decimal:
 async def _consumir(fazenda: Fazenda, **campos: object) -> dict[str, object]:
     corpo: dict[str, object] = {"unidade_id": fazenda.unidade_id}
     corpo.update(campos)
-    criado = await fazenda.client.post(
-        f"{CUSTOS}/consumos", headers=fazenda.auth, json=corpo
-    )
+    criado = await fazenda.client.post(f"{CUSTOS}/consumos", headers=fazenda.auth, json=corpo)
     assert criado.status_code == 201, criado.text
     return dict(criado.json())
 
@@ -160,9 +154,7 @@ async def test_valor_sai_do_preco_de_custo_quando_nao_informado(fazenda: Fazenda
     adubo = await _produto(fazenda, "Adubo NPK", custo="25.00")
     await _entrada(fazenda, adubo, "100")
 
-    consumo = await _consumir(
-        fazenda, produto_id=adubo, centro_custo_id=centro, quantidade="30"
-    )
+    consumo = await _consumir(fazenda, produto_id=adubo, centro_custo_id=centro, quantidade="30")
 
     assert Decimal(consumo["valor"]) == Decimal("750.00")
     assert Decimal(consumo["custo_unitario"]) == Decimal("25.0000")
@@ -215,9 +207,7 @@ async def test_custo_gravado_nao_muda_quando_o_preco_muda(fazenda: Fazenda) -> N
     centro = await _centro(fazenda, "Lavoura")
     adubo = await _produto(fazenda, "Adubo NPK", custo="25.00")
     await _entrada(fazenda, adubo, "100")
-    consumo = await _consumir(
-        fazenda, produto_id=adubo, centro_custo_id=centro, quantidade="10"
-    )
+    consumo = await _consumir(fazenda, produto_id=adubo, centro_custo_id=centro, quantidade="10")
 
     # Direto no banco: não existe endpoint de alterar produto, e o que o teste precisa é
     # simular a passagem do tempo — o preço de custo de hoje não é o de quando se consumiu.
