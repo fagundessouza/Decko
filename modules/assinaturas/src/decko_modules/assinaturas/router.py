@@ -1,12 +1,14 @@
+import hmac
 import uuid
 from datetime import date
 from decimal import Decimal
-from typing import Annotated
+from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from decko.config import get_settings
 from decko.db import get_session
 from decko_modules.assinaturas import service
 from decko_modules.assinaturas.models import (
@@ -46,6 +48,56 @@ from decko_modules.core.deps import CurrentPrincipal, require, require_platform_
 router = APIRouter(dependencies=[Depends(require_platform_admin)])
 
 SessionDep = Annotated[AsyncSession, Depends(get_session)]
+
+# ---------------------------------------------------------------- webhook do Asaas
+#
+# Router à parte, e **sem** `require_platform_admin`, porque quem bate aqui é o Asaas: não
+# tem sessão, não tem token nosso e não tem empresa. Decisões em
+# `docs/adr/0030-recebimento-da-assinatura-pela-plataforma.md`.
+webhook_router = APIRouter()
+
+
+@webhook_router.post("/webhook/asaas", status_code=status.HTTP_200_OK)
+async def webhook_asaas(
+    payload: dict[str, Any],
+    asaas_access_token: Annotated[str | None, Header(alias="asaas-access-token")] = None,
+) -> dict[str, str]:
+    """Recebe do Asaas o aviso de que uma cobrança mudou de estado.
+
+    **Sem autenticação de usuário, de propósito**, e com quatro travas no lugar dela:
+
+    - **Token no cabeçalho**, comparado com ``hmac.compare_digest`` para não vazar o segredo
+      pelo tempo de resposta. A doc lida não menciona assinatura HMAC do corpo, então não há
+      como provar que o corpo não foi adulterado — só que quem chamou conhece o combinado.
+    - **Nada aqui cria ou altera valor.** Este endpoint só baixa cobrança que o próprio Decko
+      emitiu, pelo valor que o próprio Decko definiu. É a mitigação direta do item acima: um
+      corpo forjado consegue, no máximo, marcar como paga uma cobrança que já existe.
+    - **Idempotência pelo id do evento.** A doc afirma entrega *pelo menos uma vez*, então
+      evento repetido é esperado, não exceção.
+    - **Sem configuração, a rota não funciona** — 503, não 200, para não dizer "recebi" a
+      quem na verdade não foi atendido.
+
+    Responde 200 em quase tudo que não seja falha nossa, inclusive em evento repetido e em
+    cobrança não casada: a doc avisa que o Asaas **pausa a fila após 15 falhas consecutivas**,
+    e fila parada é pior que evento sem efeito.
+    """
+    ajustes = get_settings()
+    if not ajustes.asaas_ligado:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Recebimento pelo Asaas não está configurado nesta instalação.",
+        )
+
+    esperado = ajustes.asaas_webhook_token
+    if not asaas_access_token or not hmac.compare_digest(asaas_access_token, esperado):
+        # 401 e não 403: o que falta é credencial, não permissão. Mensagem curta de
+        # propósito — não é hora de ensinar a quem errou o que seria o certo.
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="Token do webhook inválido."
+        )
+
+    resultado = await service.registrar_evento_asaas(payload)
+    return {"resultado": resultado}
 
 
 def _invalido(exc: Exception) -> HTTPException:

@@ -92,6 +92,26 @@ Objetivo: uma pessoa consegue entrar no sistema, e a empresa dela está isolada 
       os próximos módulos: leitura não entra, escrita indistinta também não (isso é
       histórico de alteração, outra coisa), a chamada mora no router porque é onde o ator
       existe, e `data` nunca leva cópia do registro
+- [x] **O dinheiro da assinatura passa a entrar sozinho** (23/12/2026). O módulo cobrava e
+      esperava alguém olhar o extrato e chamar `baixar()` à mão. Agora a assinatura é criada
+      no Asaas e o webhook dele baixa a cobrança quando o valor fica disponível. A
+      `docs/adr/0030-recebimento-da-assinatura-pela-plataforma.md` registra por que **não**
+      segue a ADR 0017 (lá é a loja recebendo do comprador, com credencial por empresa; aqui
+      é a plataforma recebendo, com uma conta só), por que duas tabelas ficam fora do RLS (o
+      webhook chega sem empresa, e ler tabela com FORCE exige já saber qual é), e por que só
+      `PAYMENT_RECEIVED` baixa — `CONFIRMED` é pagamento feito com saldo ainda indisponível,
+      e no cartão vem 32 dias antes. Cobrança que não casa pelo vencimento fica registrada
+      como `nao_casado` e **não é adivinhada**. Sem as três variáveis de ambiente a rota
+      responde 503, que é o que permite isto estar em produção com nada ligado
+- [x] **Toda rota da API passa a ser cobrada por teste** (23/12/2026). Montar o webhook
+      exigiu abrir uma exceção no host: `webhook_router` entra sem o guard de ativação,
+      porque webhook não tem empresa. A exceção é estreita, mas abriria caminho para um
+      módulo expor rota pública por engano. `apps/api/tests/test_superficie_publica.py`
+      agora percorre a árvore de routers e cobra que **toda** rota ou exige credencial ou
+      está numa lista explícita, com o motivo escrito. É a conferência que a auditoria de
+      22/12/2026 fez à mão — à mão só vale no dia; esta roda em toda alteração. O primeiro
+      rascunho dela passava vazio, porque o FastAPI guarda rota de router incluído fora de
+      `app.routes`; por isso o teste tem trava contra si mesmo
 - [x] Tela de consulta da trilha: `GET /core/audit` com filtro por grupo, página e total,
       e a tela que traduz a ação para o português. A permissão `core.audit.read` existia no
       manifesto desde o começo sem consumidor nenhum — escrever a trilha sem poder

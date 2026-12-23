@@ -115,6 +115,9 @@ class Assinatura(TenantMixin, TimestampMixin, Base):
     # Até 28 para existir em fevereiro. Quem vende no dia 31 descobre o problema em março.
     dia_vencimento: Mapped[int] = mapped_column(Integer, nullable=False, default=10)
     cancelada_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # O ``sub_...`` que o Asaas devolveu, quando a cobrança dela é automática. Nulo quando
+    # não é — assinatura cobrada à mão continua valendo (ADR 0030, decisão 8).
+    asaas_subscription_id: Mapped[str | None] = mapped_column(String(60), nullable=True)
 
     # Sem relacionamento para `Plano` de propósito. Objeto recém-criado não tem relação
     # carregada, e tocá-la numa sessão assíncrona estoura em MissingGreenlet — já
@@ -182,6 +185,54 @@ class Cobranca(TenantMixin, TimestampMixin, Base):
     )
 
     assinatura: Mapped["Assinatura"] = relationship(back_populates="cobrancas")
+
+
+class VinculoAsaas(TimestampMixin, Base):
+    """A chave que o webhook usa para descobrir de quem é a assinatura.
+
+    **Fora do RLS, de propósito** — ADR 0030, decisão 3, pelo mesmo motivo da ADR 0021.
+
+    O webhook chega sem empresa: é o Asaas batendo na porta, não um usuário autenticado. Mas
+    ``assinaturas_assinatura`` tem RLS com FORCE, e ler dela exige **já saber** qual é a
+    empresa. O problema é circular, e esta tabela é a única saída dele.
+
+    Ela não guarda valor, nome, documento nem nada do assinante: são dois ponteiros. O que é
+    do cliente continua dentro do RLS, e o webhook só chega lá **depois** de amarrar a
+    empresa e abrir a sessão com ela.
+    """
+
+    __tablename__ = "assinaturas_vinculo_asaas"
+    __table_args__ = (
+        UniqueConstraint("asaas_subscription_id", name="uq_assinaturas_vinculo_asaas_sub"),
+    )
+
+    id: Mapped[uuid.UUID] = primary_key()
+    asaas_subscription_id: Mapped[str] = mapped_column(String(60), nullable=False)
+    tenant_id: Mapped[uuid.UUID] = mapped_column(PGUUID(as_uuid=True), nullable=False)
+    assinatura_id: Mapped[uuid.UUID] = mapped_column(PGUUID(as_uuid=True), nullable=False)
+
+
+class EventoAsaas(TimestampMixin, Base):
+    """O que o Asaas já nos contou, para não contar duas vezes.
+
+    **Fora do RLS pelo mesmo motivo da tabela acima**, e existe por uma razão específica: a
+    documentação do Asaas afirma entrega **pelo menos uma vez**. O mesmo evento chega mais de
+    uma vez, e ele reenvia quando falha. Sem esta trava, um ``PAYMENT_RECEIVED`` repetido
+    baixaria a mesma cobrança duas vezes (ADR 0030, decisão 4).
+
+    ``resultado`` guarda o que foi feito, inclusive ``nao_casado`` — o caso em que nenhuma
+    cobrança tinha aquele vencimento. Esse caso **não baixa nada** e fica registrado para
+    alguém olhar, porque adivinhar qual cobrança era seria errar o bloqueio de quem paga.
+    """
+
+    __tablename__ = "assinaturas_evento_asaas"
+    __table_args__ = (UniqueConstraint("asaas_event_id", name="uq_assinaturas_evento_asaas_id"),)
+
+    id: Mapped[uuid.UUID] = primary_key()
+    asaas_event_id: Mapped[str] = mapped_column(String(60), nullable=False)
+    evento: Mapped[str] = mapped_column(String(60), nullable=False)
+    asaas_payment_id: Mapped[str | None] = mapped_column(String(60), nullable=True)
+    resultado: Mapped[str] = mapped_column(String(40), nullable=False)
 
 
 TENANT_SCOPED_TABLES = (

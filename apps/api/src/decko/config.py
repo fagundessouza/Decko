@@ -59,6 +59,31 @@ class Settings(BaseSettings):
     # ali não tem dado de ninguém: ver `AvisoDeLead`, no serviço do `core`.
     aviso_webhook_url: str = ""
 
+    # Recebimento da assinatura pelo Asaas — ``docs/adr/0030-...``, decisão 8.
+    #
+    # As três nascem vazias e, vazias, **desligam a integração**: o webhook responde 503 e o
+    # cliente HTTP recusa chamar. É o que permite este código estar em produção sem nada
+    # ligado enquanto o enquadramento do CNPJ não sai (``docs/NEGOCIO.md``, seção 5.3).
+    #
+    # A URL não tem valor padrão de propósito. A documentação pública do Asaas que foi lida
+    # só publica o servidor de testes (``https://api-sandbox.asaas.com``) e a página de
+    # ambientes respondeu 404 — chutar o endereço de produção num módulo que move dinheiro
+    # é pior que exigir que alguém confira na conta e preencha.
+    asaas_api_url: str = ""
+    asaas_api_key: str = ""
+    # Não é a chave de API: a própria doc do Asaas pede para não reusar uma como token de
+    # webhook. Esta só prova que quem bateu na porta conhece o combinado.
+    asaas_webhook_token: str = ""
+
+    @property
+    def asaas_ligado(self) -> bool:
+        """As três, ou nenhuma.
+
+        Meia configuração é o pior estado possível: chave sem token aceitaria webhook de
+        qualquer um, e token sem chave receberia aviso de cobrança que ninguém emitiu.
+        """
+        return bool(self.asaas_api_url and self.asaas_api_key and self.asaas_webhook_token)
+
     @property
     def allowed_origins(self) -> list[str]:
         """As origens, separadas, sem espaço em branco e sem barra no fim.

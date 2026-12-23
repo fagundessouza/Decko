@@ -217,5 +217,29 @@ def load_into(app: FastAPI, modules_dir: Path) -> list[ModuleManifest]:
             tags=[manifest.name],
             dependencies=guards,
         )
+
+        # Rota que quem chama não é gente logada: webhook de provedor.
+        #
+        # Ela não pode passar pelo guard acima, e o motivo é concreto: o guard depende de
+        # `CurrentPrincipal`, e um webhook chega sem sessão, sem token e sem empresa. Pôr o
+        # guard nele seria recusar toda chamada — a integração simplesmente não existiria.
+        #
+        # **Isto abre uma exceção na propriedade que o comentário acima defende**, que é a
+        # de nenhum módulo conseguir ficar desprotegido por esquecimento. A exceção é
+        # estreita de propósito (só um atributo, com nome próprio, que quase nenhum módulo
+        # define) e quem fecha a brecha não é este comentário: é
+        # `apps/api/tests/test_superficie_publica.py`, que cobra que toda rota da aplicação
+        # ou exige credencial ou está numa lista explícita de rotas públicas. Rota pública
+        # nova quebra aquele teste, que é exatamente o que se quer que aconteça.
+        webhook_router = getattr(package, "webhook_router", None)
+        if webhook_router is not None:
+            if not isinstance(webhook_router, APIRouter):
+                raise ModuleError(f"módulo '{manifest.name}': 'webhook_router' não é um APIRouter")
+            app.include_router(
+                webhook_router,
+                prefix=f"{API_PREFIX}/{manifest.name}",
+                tags=[manifest.name],
+            )
+
         loaded.append(manifest)
     return loaded

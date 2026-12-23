@@ -8,5 +8,6 @@ Decisões em ``docs/adr/0013-assinatura-recorrente.md``.
 
 from decko_modules.assinaturas import models as models
 from decko_modules.assinaturas.router import router as router
+from decko_modules.assinaturas.router import webhook_router as webhook_router
 
-__all__ = ["models", "router"]
+__all__ = ["models", "router", "webhook_router"]
