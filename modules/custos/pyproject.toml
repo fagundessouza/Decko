@@ -2,7 +2,7 @@
 name = "decko-module-custos"
 version = "0.1.0"
 description = "Decko internal consumption and cost per center"
-requires-python = ">=3.13"
+requires-python = ">=3.15"
 dependencies = [
     "decko-api",
     "decko-module-core",

@@ -2,7 +2,7 @@
 name = "decko-module-agro"
 version = "0.1.0"
 description = "Decko agro module: agricultural spraying operations and MAPA reporting"
-requires-python = ">=3.13"
+requires-python = ">=3.15"
 dependencies = [
     # O KML do croqui vem de fora. O parser padrão aceita entidade externa.
     "defusedxml>=0.7",

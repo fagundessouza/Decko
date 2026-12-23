@@ -2,7 +2,7 @@
 name = "decko-module-compras"
 version = "0.1.0"
 description = "Decko purchasing: import the supplier invoice and receive stock"
-requires-python = ">=3.13"
+requires-python = ">=3.15"
 dependencies = [
     "decko-api",
     "decko-module-core",

@@ -2,7 +2,7 @@
 name = "decko"
 version = "0.1.0"
 description = "Modular ERP and POS platform"
-requires-python = ">=3.13"
+requires-python = ">=3.15"
 dependencies = [
     "decko-api",
     "decko-module-core",

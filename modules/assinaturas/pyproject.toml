@@ -2,7 +2,7 @@
 name = "decko-module-assinaturas"
 version = "0.1.0"
 description = "Decko recurring subscriptions"
-requires-python = ">=3.13"
+requires-python = ">=3.15"
 dependencies = [
     "decko-api",
     "decko-module-core",

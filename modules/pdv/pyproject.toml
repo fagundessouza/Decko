@@ -2,7 +2,7 @@
 name = "decko-module-pdv"
 version = "0.1.0"
 description = "Decko point of sale: counter sales on top of the commercial base"
-requires-python = ">=3.13"
+requires-python = ">=3.15"
 dependencies = [
     "decko-api",
     "decko-module-core",

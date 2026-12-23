@@ -140,11 +140,11 @@ def test_chave_no_alfabeto_padrao_do_base64_serve(monkeypatch: pytest.MonkeyPatc
     mesma variável de ambiente derivaria uma chave diferente, em silêncio, e todo documento
     gravado viraria ilegível — longe da causa, meses depois.
 
-    **Este caso ainda não tem dentes, e o motivo precisa ser dito.** O aviso só existe a partir
-    do 3.15; aqui e na esteira o Python é 3.13, onde decodificar com o alfabeto errado funciona
-    e nem avisa. O teste de mutação confirmou: devolver o defeito **não** faz este caso falhar
-    hoje. Ele passa a falhar no dia em que a esteira rodar a mesma versão que o servidor — que
-    é justamente o que falta alinhar.
+    **Este caso tem dentes desde que a esteira subiu para o 3.15.** Antes disso não tinha, e o
+    teste de mutação provou: com a esteira no 3.13, devolver o defeito não fazia este caso
+    falhar, porque decodificar com o alfabeto errado funcionava e nem avisava. Era o achado
+    2.13 da auditoria de 23/12/2026 — esteira e servidor em versões diferentes. Com as duas no
+    3.15, devolver o defeito faz este caso falhar.
     """
     cru = b"\xfb\xff\xfe" + b"k" * 29  # força ``+`` e ``/`` no base64 padrão
     padrao = base64.b64encode(cru).decode()

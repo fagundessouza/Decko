@@ -135,6 +135,22 @@ Objetivo: uma pessoa consegue entrar no sistema, e a empresa dela está isolada 
       esquema recusa valor mascarado na entrada: sem isso, salvar um cadastro gravaria
       `***.982.247-**` por cima do CPF verdadeiro — perda silenciosa do dado que a mudança
       existe para proteger
+- [x] **A versão do Python passa a ser a mesma em todo lugar** (23/12/2026). Desenvolvimento
+      e esteira rodavam 3.13 e o servidor rodava 3.15, e nada no repositório dizia qual era a
+      certa: o `requires-python` aceitava `>=3.13` e o CI não fixava nada, então cada máquina
+      pegava o que encontrasse. **A esteira não provava o que roda em produção** — e já tinha
+      deixado passar um defeito real: a chave da cifra decodificada com o alfabeto errado do
+      base64 funciona em silêncio no 3.13 e, no 3.15, derivaria chave diferente, tornando
+      ilegível todo documento gravado. Os 1107 testes estavam verdes; só apareceu ao rodar a
+      prova no servidor, e o teste escrito para cobri-lo **não falhava** com o defeito de
+      volta. Agora há `.python-version` na raiz (a minor que o servidor roda, não o patch), o
+      CI o lê pelo `python-version-file`, e os onze pacotes exigem `>=3.15`. A re-resolução
+      tirou 611 linhas de rodas de 3.13 e 3.14 da lock **sem mudar nenhuma versão de
+      dependência**. O custo apareceu na hora e está registrado na
+      `docs/adr/0032-versao-do-python-fixada.md`: `pyyaml` 6.0.3 não tem roda para 3.15 no
+      Windows e o uv tentou compilar, o que exige o compilador da Microsoft — subiu para a
+      6.0.5. **O teste do base64 ganhou dentes**: o mesmo teste de mutação que falhava em pegar
+      o defeito agora o pega
 - [x] Tela de consulta da trilha: `GET /core/audit` com filtro por grupo, página e total,
       e a tela que traduz a ação para o português. A permissão `core.audit.read` existia no
       manifesto desde o começo sem consumidor nenhum — escrever a trilha sem poder
