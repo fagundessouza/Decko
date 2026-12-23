@@ -592,21 +592,55 @@ summary:focus-visible {
   }
 }
 
+/* O rodapé em duas faixas, e não numa grade de três colunas.
+ *
+ * Era `grid-template-columns: 1fr auto 1fr` com **quatro** filhos: marca, menu e duas linhas
+ * legais. O quarto caía numa segunda fileira e o texto legal ficava espremido numa coluna de
+ * `1fr` ao lado de um menu largo — na home, que tem mais links, o CNPJ quebrava no meio do
+ * número. Agora a linha legal tem a faixa inteira para ela, e o número não quebra nunca
+ * (ver `.nao-quebra`). */
 .rodape__faixa {
   display: grid;
   gap: 1.5rem;
   padding-block: 2.5rem;
-  align-items: center;
+}
+
+.rodape__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+}
+
+/* A página em que a pessoa está continua clicável, mas para de competir por atenção. Sumir
+   com o link seria pior: o rodapé mudaria de tamanho de página para página, que é parte do
+   que estava inconsistente. */
+.rodape__links a[aria-current="page"] {
+  opacity: 0.65;
+  text-decoration-thickness: from-font;
 }
 
 @media (min-width: 760px) {
   .rodape__faixa {
-    grid-template-columns: 1fr auto 1fr;
+    grid-template-columns: auto 1fr;
+    align-items: start;
   }
 
-  .rodape__legal {
-    text-align: right;
+  .rodape__links {
+    justify-content: flex-end;
   }
+
+  /* Faixa inteira, abaixo das duas colunas: é o que impede o número de ser espremido. */
+  .rodape__legal {
+    grid-column: 1 / -1;
+    border-top: 1px solid rgb(255 255 255 / 12%);
+    padding-top: 1.25rem;
+  }
+}
+
+/* CNPJ, CPF e telefone não podem quebrar no meio. O número partido em duas linhas deixa de
+   ser conferível, que é a única razão de ele estar ali. */
+.nao-quebra {
+  white-space: nowrap;
 }
 
 .marca__nome--rodape {
@@ -1121,6 +1155,14 @@ button.cartao__link {
   box-shadow: 0 18px 40px rgb(15 23 42 / 35%);
   font-size: 0.9rem;
 }
+/* Enquanto o aviso está na tela, o rodapé ganha o espaço dele embaixo. Sem isto o aviso
+   cobre o texto legal, o e-mail e os links — inclusive o link para a política, que é
+   justamente o que a pessoa pode querer ler antes de decidir. A altura vem medida do
+   `app.js`, porque o aviso quebra em duas ou três linhas conforme a largura. */
+body.tem-aviso-medicao .rodape {
+  padding-bottom: var(--espaco-do-aviso, 0);
+}
+
 .aviso-medicao p {
   margin: 0;
   flex: 1 1 18rem;

@@ -243,10 +243,41 @@ function mostrarAviso() {
       guardarEscolha(resposta);
       if (resposta === "sim") carregarMedicao();
       caixa.remove();
+      liberarRodape();
     });
   }
 
   document.body.appendChild(caixa);
+  reservarEspaco(caixa);
+}
+
+/* O aviso flutua sobre a página, e sem isto ele **cobre o rodapé** — o texto legal, o e-mail
+ * e os links ficam escondidos justamente enquanto a pessoa ainda não decidiu, que é quando
+ * ela pode querer ler a política antes de aceitar. Esconder o caminho para a política atrás
+ * do pedido de consentimento é o avesso do que a LGPD quer.
+ *
+ * A altura é medida, e não chutada, porque o aviso quebra em duas e em três linhas conforme a
+ * largura da tela: número fixo sobraria no desktop e faltaria no celular. O `ResizeObserver`
+ * mantém a medida certa quando a pessoa gira o aparelho. */
+function reservarEspaco(caixa) {
+  const medir = () => {
+    const altura = caixa.offsetHeight;
+    if (altura > 0) {
+      document.body.style.setProperty("--espaco-do-aviso", `${altura + 32}px`);
+      document.body.classList.add("tem-aviso-medicao");
+    }
+  };
+  medir();
+  if (typeof ResizeObserver === "function") {
+    const observador = new ResizeObserver(medir);
+    observador.observe(caixa);
+    caixa.addEventListener("remover", () => observador.disconnect(), { once: true });
+  }
+}
+
+function liberarRodape() {
+  document.body.classList.remove("tem-aviso-medicao");
+  document.body.style.removeProperty("--espaco-do-aviso");
 }
 
 if (!pediuParaNaoSeguir()) {

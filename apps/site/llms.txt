@@ -90,3 +90,5 @@ https://web.decko.app.br/#contato
 - Garantias: https://web.decko.app.br/#garantia
 - Perguntas frequentes: https://web.decko.app.br/#perguntas
 - Falar com um consultor: https://web.decko.app.br/#contato
+- Política de privacidade: https://web.decko.app.br/privacidade
+- Termos de uso: https://web.decko.app.br/termos

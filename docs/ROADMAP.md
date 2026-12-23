@@ -151,6 +151,46 @@ Objetivo: uma pessoa consegue entrar no sistema, e a empresa dela está isolada 
       Windows e o uv tentou compilar, o que exige o compilador da Microsoft — subiu para a
       6.0.5. **O teste do base64 ganhou dentes**: o mesmo teste de mutação que falhava em pegar
       o defeito agora o pega
+- [x] **Cinco defeitos do site, achados por quem olhou a página e não o código**
+      (23/12/2026). Nenhum deles aparecia em teste nenhum, e é por isso que valem registro:
+
+      1. **Texto de loja em página de serviço.** O convite do formulário pedia "quantos
+         caixas, quantos itens no catálogo" nas páginas de serviço em campo e de controle de
+         pragas — texto nascido da página de PDV e copiado sem revisar. Cada página agora
+         pergunta o que faz sentido no ramo dela. De quebra, saiu a palavra `receituário` da
+         página de dedetização: é termo do agro, e na dedetização o documento equivalente
+         ainda é **pergunta em aberto** no discovery.
+      2. **O aviso de medição cobria o rodapé.** Ele é `position: fixed` no pé da tela, e
+         escondia o texto legal, o e-mail e os links — inclusive o link para a política,
+         justamente enquanto a pessoa ainda não tinha decidido. Agora o rodapé reserva a
+         altura do aviso, medida e não chutada, porque ele quebra em duas ou três linhas
+         conforme a largura. Conferido nos dois tamanhos: no desktop e no celular sobram
+         56px de folga, e desligando a correção o rodapé volta a ser coberto.
+      3. **Rodapé diferente em cada página.** Oito páginas, seis conjuntos de links
+         diferentes, três linkando para si mesmas, e `#contato` numa e `/#contato` noutra.
+         Agora é um só, gerado igual para todas, com `aria-current` marcando onde a pessoa
+         está em vez de esconder o link — esconder mudaria o tamanho do rodapé de página
+         para página, que é parte do que estava errado.
+      4. **O CNPJ quebrava na home.** A causa era estrutural: `grid-template-columns:
+         1fr auto 1fr` com **quatro** filhos, então a linha legal caía numa coluna espremida
+         ao lado de um menu largo — e a home, que tem mais links, apertava mais. O rodapé
+         passou a duas colunas com a linha legal ocupando a faixa inteira, e o número ganhou
+         `white-space: nowrap`: número partido em duas linhas deixa de ser conferível, que é
+         a única razão de ele estar ali.
+      5. **Não havia termos de uso.** Agora há, em `/termos`. O cuidado que valeu a pena: o
+         CNPJ atual é MEI com CNAE de hardware e **não cobre assinatura de software**
+         (`NEGOCIO.md`, seção 5.3), então os termos não afirmam uma venda que ainda não tem
+         enquadramento — eles regem o uso, e dizem que o que vale é a proposta aceita.
+         Também não prometem percentual de disponibilidade, porque ninguém mediu
+
+- [x] **O mapa do site passa a ser conferido por teste** (23/12/2026). Quatro páginas
+      estavam com `lastmod` de um mês antes e duas com data **à frente** da alteração real —
+      dizer ao buscador que a página não mudou quando ela mudou é pedir para ele não voltar.
+      Data mantida de memória sempre envelhece, porque ninguém lembra de mexer num XML ao
+      editar HTML. O `apps/api/tests/test_sitemap.py` agora compara cada data com a do
+      último commit do arquivo (pelo git, e não por `mtime`, que `git clone` zera), recusa
+      data no futuro, cobra que toda página anunciada exista e que toda página existente
+      esteja anunciada. Quatro mutações conferidas, as quatro pegam
 - [x] Tela de consulta da trilha: `GET /core/audit` com filtro por grupo, página e total,
       e a tela que traduz a ação para o português. A permissão `core.audit.read` existia no
       manifesto desde o começo sem consumidor nenhum — escrever a trilha sem poder

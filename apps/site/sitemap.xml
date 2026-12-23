@@ -6,37 +6,38 @@
   segmento entraram em 18/11/2026: quem procura "sistema para pulverização agrícola" e
   quem procura "PDV que funciona sem internet" digitam coisas diferentes e precisam de
   respostas diferentes. Cada página nova entra aqui com a sua data.
+
+  **A data não é para ser mantida de memória.** Em 23/12/2026 quatro páginas estavam com
+  `lastmod` de um mês antes, e duas com data à frente da alteração real — dizer ao buscador
+  que a página não mudou quando ela mudou é pedir para ele não voltar. Agora
+  `apps/api/tests/test_sitemap.py` compara cada data com a do último commit do arquivo e
+  reprova a esteira quando elas divergem.
 -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://web.decko.app.br/</loc>
-    <lastmod>2026-11-19</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://web.decko.app.br/pulverizacao-agricola</loc>
-    <lastmod>2026-11-19</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://web.decko.app.br/pdv-para-loja</loc>
-    <lastmod>2026-11-19</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://web.decko.app.br/sistema-para-distribuidora</loc>
-    <lastmod>2026-11-19</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
-  <!--
-    A politica entra no mapa de proposito, com prioridade baixa: nao e pagina de busca, mas
-    e pagina de confianca — quem vai deixar o telefone num formulario costuma conferir ela
-    antes, e o buscador precisa saber que ela existe para mostra-la em "decko privacidade".
-  -->
   <url>
     <loc>https://web.decko.app.br/servico-em-campo</loc>
     <lastmod>2026-12-23</lastmod>
@@ -49,9 +50,21 @@
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
+  <!--
+    Política e termos entram no mapa de propósito, com prioridade baixa: não são páginas de
+    busca, mas são páginas de confiança — quem vai deixar o telefone num formulário costuma
+    conferir antes, e o buscador precisa saber que elas existem para mostrá-las em "decko
+    privacidade" e "decko termos de uso".
+  -->
   <url>
     <loc>https://web.decko.app.br/privacidade</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://web.decko.app.br/termos</loc>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
