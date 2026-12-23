@@ -19,6 +19,7 @@ members = [
     "decko-module-custos",
     "decko-module-financeiro",
     "decko-module-pdv",
+    "decko-module-servicos",
 ]
 
 [[package]]
@@ -365,6 +366,7 @@ dependencies = [
     { name = "decko-module-custos" },
     { name = "decko-module-financeiro" },
     { name = "decko-module-pdv" },
+    { name = "decko-module-servicos" },
 ]
 
 [package.dev-dependencies]
@@ -389,6 +391,7 @@ requires-dist = [
     { name = "decko-module-custos", editable = "modules/custos" },
     { name = "decko-module-financeiro", editable = "modules/financeiro" },
     { name = "decko-module-pdv", editable = "modules/pdv" },
+    { name = "decko-module-servicos", editable = "modules/servicos" },
 ]
 
 [package.metadata.requires-dev]
@@ -586,6 +589,23 @@ dependencies = [
 requires-dist = [
     { name = "decko-api", editable = "apps/api" },
     { name = "decko-module-comercial", editable = "modules/comercial" },
+    { name = "decko-module-core", editable = "modules/core" },
+]
+
+[[package]]
+name = "decko-module-servicos"
+version = "0.1.0"
+source = { editable = "modules/servicos" }
+dependencies = [
+    { name = "decko-api" },
+    { name = "decko-module-clientes" },
+    { name = "decko-module-core" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "decko-api", editable = "apps/api" },
+    { name = "decko-module-clientes", editable = "modules/clientes" },
     { name = "decko-module-core", editable = "modules/core" },
 ]
 

@@ -14,6 +14,7 @@ dependencies = [
     "decko-module-financeiro",
     "decko-module-assinaturas",
     "decko-module-custos",
+    "decko-module-servicos",
 ]
 
 # Raiz do workspace: não é um pacote, apenas agrega os membros.
@@ -32,6 +33,7 @@ members = [
     "modules/financeiro",
     "modules/assinaturas",
     "modules/custos",
+    "modules/servicos",
 ]
 
 [tool.uv.sources]
@@ -43,6 +45,7 @@ decko-module-pdv = { workspace = true }
 decko-module-compras = { workspace = true }
 decko-module-clientes = { workspace = true }
 decko-module-custos = { workspace = true }
+decko-module-servicos = { workspace = true }
 decko-module-financeiro = { workspace = true }
 decko-module-assinaturas = { workspace = true }
 
@@ -101,4 +104,5 @@ testpaths = [
     "modules/financeiro/tests",
     "modules/assinaturas/tests",
     "modules/custos/tests",
+    "modules/servicos/tests",
 ]

@@ -1,0 +1,43 @@
+# Núcleo de ordem de serviço.
+#
+# O que é comum a todo trabalho prestado fora do escritório: onde o serviço acontece, a
+# ordem, o que de fato foi executado e a evidência que prova. Pulverização agrícola,
+# controle de pragas e limpeza de reservatório são verticais disto, não cópias.
+#
+# Decisão e motivo: docs/adr/0033-nucleo-de-ordem-de-servico.md
+#
+# O núcleo NÃO conhece as verticais: o tipo de serviço é dado, não enum. Enum obrigaria a
+# alterar o núcleo a cada vertical nova, que é o acoplamento invertido que a decisão evita.
+
+[module]
+name = "servicos"
+label = "Serviços"
+version = "0.1.0"
+package = "decko_modules.servicos"
+depends = ["core", "clientes"]
+required = false
+category = "Operação"
+icon = "clipboard"
+accent = "slate"
+summary = "Ordem de serviço, execução em campo e a evidência que prova o que foi feito."
+
+[migrations]
+branch_label = "servicos"
+
+[permissions]
+provides = [
+  "servicos.local.read",
+  "servicos.local.write",
+  "servicos.ordem.read",
+  "servicos.ordem.write",
+  # Executar em campo é separado de escrever a ordem: quem aplica o produto não
+  # necessariamente agenda, e quem agenda nem sempre vai a campo.
+  "servicos.ordem.executar",
+  # Cancelar e interromper mudam o que foi prometido ao cliente, então não vêm junto
+  # com `write`.
+  "servicos.ordem.cancelar",
+]
+
+[menu]
+label = "Serviços"
+order = 40

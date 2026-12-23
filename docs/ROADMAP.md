@@ -656,13 +656,20 @@ fatia da Fase 3 do desenho, com condição de quitação escrita.
 > simulado pode nascer antes; cliente pagante, não.
 
 - [x] **ADR 0033: `servicos` como núcleo, e o que acontece com o `agro`** (23/12/2026)
-- [ ] Fatia 1.2: o núcleo — local, OS, estados, execução, evidência — com as cinco mutações
-      exigidas na seção 8 do desenho
+- [x] **Fatia 1.2: o núcleo `servicos`** — local, OS, estados, execução, evidência
+      (23/12/2026). Quatro tabelas com RLS FORCE e GUC de tenant, máquina de estados que
+      recusa transição fora do diagrama, evidência com momento e carimbo de hora próprio,
+      chegada e foto idempotentes por chave gerada no aparelho. 26 testes. As seis mutações
+      foram rodadas e cada uma quebra teste — inclusive uma que **não** estava prevista
+      certa: tirar o `FORCE` não quebra o teste de isolamento comum, porque a aplicação não
+      é dona das tabelas. Isso rendeu o teste que conecta como `decko_owner`, e está
+      explicado na seção 8 do desenho. Serve de regra para toda tabela nova com RLS
 - [ ] Entrevista com os dois prestadores — seção 10 do discovery. A pergunta 1 (um CNPJ ou
       dois, entre ferragista e empresa de serviço) muda o modelo sozinha
 - [ ] Entrevista com a responsável técnica — seção 5 do discovery da dedetização, e
       conferência da RDC 622/2022 no texto oficial
-- [ ] Módulo `servicos`: ordem de serviço genérica, contrato recorrente, orçamento
+- [ ] Módulo `servicos`, o que falta do núcleo: contrato recorrente, orçamento, e a
+      tela — hoje o módulo existe só pela API, sem nada em `apps/web`
 - [ ] **Material consumido em campo**, nas duas origens: estoque próprio (já há caminho por
       `custos_consumo`) e compra de terceiro com comprovante. É a dor que paga o módulo —
       hoje o prestador fatura menos do que gastou, em serviço que dura meses

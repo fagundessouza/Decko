@@ -524,6 +524,32 @@ riscos. Nenhuma linha de código de módulo antes dele.
 
 **Fora desta fatia, de propósito:** documento, PDF, verticais, e qualquer toque no `agro`.
 
+#### Resultado real das mutações, e uma correção na mutação 3
+
+As seis foram rodadas de fato ao implementar a fatia. As cinco previstas quebram teste. A
+mutação 3, porém, **estava prevista errada**, e o engano importa porque ele é fácil de
+repetir em qualquer módulo novo:
+
+> Tirar o `FORCE` da migração **não** quebra o teste de isolamento comum.
+
+O motivo: a aplicação conecta como `decko_app`, que não é dono das tabelas — o dono é
+`decko_owner`, o papel que roda migração e manutenção. Para quem não é dono, a RLS simples
+já basta; o `FORCE` só muda o comportamento **do dono**. Medido: sem `FORCE`, o teste de
+isolamento entre empresas continuava verde, e só o teste que confere a estrutura acusava.
+
+Um teste que só confere estrutura (`relforcerowsecurity = true`) prova que a linha existe na
+migração, não que ela protege. Então foi escrito o teste que faltava — ele conecta **como
+dono**, põe o GUC de uma empresa e lê a tabela. Sem o `FORCE`, o dono enxerga a ordem da
+outra empresa e o teste falha; com ele, não enxerga. Agora a mutação 3 quebra dois testes,
+e um deles descreve vazamento de verdade.
+
+Vale para toda tabela nova com RLS: **medir o isolamento com o papel dono**, não só com o da
+aplicação. O do aplicativo passa mesmo com o `FORCE` ausente.
+
+A idempotência também foi medida em duas camadas separadas, e as duas carregam peso:
+cegar só a verificação do código já quebra o teste de reenvio, e remover só o índice único
+do banco quebra o teste que insere por fora do serviço.
+
 ### Fatias seguintes da Fase 1 (resumo; cada uma ganha critério próprio quando chegar a vez)
 
 1.3 empresa, licenças com validade, RT, **habilitação pelo art. 5º § 1º**, TRT com carga
