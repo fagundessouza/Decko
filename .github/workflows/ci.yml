@@ -53,6 +53,11 @@ jobs:
       # Valor fixo e obviamente descartável: a suíte só precisa assinar e conferir token
       # dentro da própria execução.
       DECKO_SECRET_KEY: chave-de-integracao-continua-sem-valor-fora-daqui
+      # Idem, para a cifra do documento (ADR 0031). Precisa existir aqui porque a migração de
+      # aterro cifra as linhas que já estavam no banco, e sem chave ela para de propósito —
+      # gravar em texto puro achando que protegeu é o pior resultado possível. Banco de CI
+      # nasce vazio a cada execução, então esta chave nunca guarda nada.
+      DECKO_ENCRYPTION_KEY: Y2hhdmUtZGUtY2ktMzItYnl0ZXMtc2VtLXZhbG9yMDA=
 
     steps:
       - uses: actions/checkout@v4

@@ -166,6 +166,7 @@ DECKO_ENV=production
 DECKO_DATABASE_URL=postgresql+asyncpg://decko_app:$s_app@127.0.0.1:$PGPORT/decko
 DECKO_MIGRATION_DATABASE_URL=postgresql+psycopg://decko_owner:$s_owner@127.0.0.1:$PGPORT/decko
 DECKO_SECRET_KEY=$(openssl rand -base64 48 | tr -d '\n')
+DECKO_ENCRYPTION_KEY=$(openssl rand -base64 32 | tr -d '\n')
 DECKO_CORS_ORIGINS=$ORIGEM_WEB
 DECKO_BREACH_CHECK_ENABLED=true
 DECKO_DB_POOL_SIZE=10
@@ -176,6 +177,13 @@ else
     # Instalacao repetida: a origem da tela pode ter mudado, e o resto fica como esta.
     if grep -q '^DECKO_CORS_ORIGINS=' /etc/decko/decko.env; then
         sed -i "s|^DECKO_CORS_ORIGINS=.*|DECKO_CORS_ORIGINS=$ORIGEM_WEB|" /etc/decko/decko.env
+    fi
+    # Servidor instalado antes da ADR 0031 nao tem a chave da cifra do documento, e sem
+    # ela a migracao para de proposito. Gerada uma unica vez: trocar depois tornaria
+    # ilegivel todo documento ja gravado — nao existe o que reciclar aqui.
+    if ! grep -q '^DECKO_ENCRYPTION_KEY=' /etc/decko/decko.env; then
+        printf 'DECKO_ENCRYPTION_KEY=%s\n' "$(openssl rand -base64 32 | tr -d '\n')" \
+            >> /etc/decko/decko.env
     fi
 fi
 
@@ -203,6 +211,7 @@ su -s /bin/bash decko -c "cd $APP/app && HOME=$APP \
     DECKO_MIGRATION_DATABASE_URL='$DECKO_MIGRATION_DATABASE_URL' \
     DECKO_DATABASE_URL='$DECKO_DATABASE_URL' \
     DECKO_SECRET_KEY='$DECKO_SECRET_KEY' \
+    DECKO_ENCRYPTION_KEY='$DECKO_ENCRYPTION_KEY' \
     uv run --frozen --no-dev alembic -c apps/api/alembic.ini upgrade heads"
 
 # ---------------------------------------------------------------- 4. servicos

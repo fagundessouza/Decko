@@ -189,12 +189,21 @@ DECKO_ENV=production
 DECKO_DATABASE_URL=postgresql+asyncpg://decko_app:$s_app@127.0.0.1:5432/decko
 DECKO_MIGRATION_DATABASE_URL=postgresql+psycopg://decko_owner:$s_owner@127.0.0.1:5432/decko
 DECKO_SECRET_KEY=$(openssl rand -base64 48 | tr -d '\n')
+DECKO_ENCRYPTION_KEY=$(openssl rand -base64 32 | tr -d '\n')
 DECKO_CORS_ORIGINS=$ORIGEM_WEB
 DECKO_BREACH_CHECK_ENABLED=true
 DECKO_DB_POOL_SIZE=5
 DECKO_DB_MAX_OVERFLOW=5
 ENV
     chmod 600 /etc/decko/decko.env
+else
+    # Instalação feita antes da ADR 0031 não tem a chave da cifra do documento, e sem ela a
+    # migração para de propósito. Gerada uma vez só: trocar depois tornaria ilegível todo
+    # documento já gravado.
+    if ! grep -q '^DECKO_ENCRYPTION_KEY=' /etc/decko/decko.env; then
+        printf 'DECKO_ENCRYPTION_KEY=%s\n' "$(openssl rand -base64 32 | tr -d '\n')" \
+            >> /etc/decko/decko.env
+    fi
 fi
 
 # ---------------------------------------------------------------- 5. aplicação
@@ -223,6 +232,7 @@ su -s /bin/bash decko -c "cd $APP/app && HOME=$MONTAGEM \
     DECKO_MIGRATION_DATABASE_URL='$DECKO_MIGRATION_DATABASE_URL' \
     DECKO_DATABASE_URL='$DECKO_DATABASE_URL' \
     DECKO_SECRET_KEY='$DECKO_SECRET_KEY' \
+    DECKO_ENCRYPTION_KEY='$DECKO_ENCRYPTION_KEY' \
     uv run --frozen --no-dev alembic -c apps/api/alembic.ini upgrade heads"
 
 # ---------------------------------------------------------------- 6. serviços
