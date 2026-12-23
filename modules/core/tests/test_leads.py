@@ -9,6 +9,7 @@ da resposta — uma rota pública que contasse o que já existe aqui dentro vira
 de descobrir quem é cliente do Decko perguntando de fora.
 """
 
+import asyncio
 import uuid
 from collections.abc import AsyncIterator
 from datetime import UTC, datetime, timedelta
@@ -388,3 +389,57 @@ async def test_sem_pedido_novo_o_aviso_nao_manda_nada() -> None:
 
     assert aviso is None
     assert chamadas == []
+
+
+async def test_duas_execucoes_ao_mesmo_tempo_nao_avisam_o_mesmo_lead(
+    client: AsyncClient,
+) -> None:
+    """Timer atrasado somado a uma execucao manual leriam a mesma lista sem o SKIP LOCKED.
+
+    Nao e simulacao: sao duas conexoes de verdade com o banco, em transacoes separadas,
+    sobrepostas no tempo. A primeira segura a transacao aberta enquanto a segunda tenta.
+    """
+    await client.post(f"{CORE}/leads", json=_pedido())
+
+    primeiro_travou = asyncio.Event()
+    segundo_terminou = asyncio.Event()
+    enviados_do_primeiro: list[str] = []
+    enviados_do_segundo: list[str] = []
+
+    async def primeiro() -> service.AvisoDeLead | None:
+        async def enviar(texto: str) -> None:
+            enviados_do_primeiro.append(texto)
+            # Chegar aqui significa que o SELECT ... FOR UPDATE ja passou, entao as linhas
+            # estao trancadas: e a deixa para o segundo corredor tentar.
+            primeiro_travou.set()
+            # Segura a transacao aberta — e com ela a trava nas linhas — ate o segundo
+            # corredor ter tentado. Sem isto os dois nao se sobrepoem de fato.
+            await asyncio.wait_for(segundo_terminou.wait(), timeout=15)
+
+        async with SessionFactory() as session, session.begin():
+            return await service.avisar_leads_novos(session, enviar)
+
+    async def segundo() -> service.AvisoDeLead | None:
+        # So entra depois que o primeiro ja travou as linhas.
+        await asyncio.wait_for(primeiro_travou.wait(), timeout=15)
+
+        async def enviar(texto: str) -> None:
+            enviados_do_segundo.append(texto)
+
+        try:
+            async with SessionFactory() as session, session.begin():
+                return await service.avisar_leads_novos(session, enviar)
+        finally:
+            segundo_terminou.set()
+
+    resultado_primeiro, resultado_segundo = await asyncio.gather(primeiro(), segundo())
+
+    assert resultado_primeiro is not None
+    assert resultado_primeiro.quantos == 1
+    assert resultado_segundo is None, "o segundo corredor avisou o mesmo lead de novo"
+    assert len(enviados_do_primeiro) == 1
+    assert enviados_do_segundo == [], "saiu aviso em duplicata"
+
+    async with SessionFactory() as session:
+        lead = (await session.execute(select(Lead))).scalars().one()
+    assert lead.avisado_em is not None

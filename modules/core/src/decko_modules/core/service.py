@@ -915,11 +915,28 @@ async def avisar_leads_novos(
     O que **nao** pode e commitar a marca antes de mandar, ou mandar fora da transacao:
     qualquer uma das duas perde o aviso em silencio na primeira falha de rede, que e
     exatamente quando o aviso importa. Por isso esta funcao nao abre transacao propria.
+
+    **A entrega e "pelo menos uma vez", e nao "exatamente uma vez".** Ha uma janela real:
+    se ``enviar`` tiver sucesso e o commit falhar depois — queda de conexao com o banco
+    entre uma coisa e outra —, a notificacao ja saiu e os leads continuam por avisar, entao
+    o ciclo seguinte avisa de novo. Aviso repetido ocasional e o preco, e e o lado certo
+    para errar: dois avisos do mesmo pedido incomodam, nenhum aviso perde o cliente.
+    Resolver isso de verdade exigiria commit em duas fases com o servico de notificacao,
+    que nao expoe nada parecido.
+
+    **Duas execucoes ao mesmo tempo nao avisam o mesmo lead duas vezes.** O ``SELECT`` toma
+    ``FOR UPDATE SKIP LOCKED``: quem chegou primeiro tranca as linhas ate o fim da sua
+    transacao, e quem chegou depois simplesmente nao as enxerga e sai sem fazer nada, em
+    vez de esperar. Sem isso, dois disparos sobrepostos — timer atrasado somado a uma
+    execucao manual — leriam a mesma lista e mandariam o mesmo aviso em duplicata.
     """
     leads = (
         (
             await session.execute(
-                select(Lead).where(Lead.avisado_em.is_(None)).order_by(Lead.created_at)
+                select(Lead)
+                .where(Lead.avisado_em.is_(None))
+                .order_by(Lead.created_at)
+                .with_for_update(skip_locked=True)
             )
         )
         .scalars()

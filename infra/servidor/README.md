@@ -204,8 +204,20 @@ sudo -u decko DECKO_AVISO_WEBHOOK_URL=... \
     uv run --frozen --no-dev decko-admin aviso-de-lead   # rodar à mão
 ```
 
-Se o envio falhar, a unidade falha de propósito e **nada fica marcado**: o ciclo seguinte
-tenta os mesmos pedidos de novo.
+### O que a entrega garante, e o que não garante
+
+- **Pelo menos uma vez, e não exatamente uma vez.** Se o envio der certo e o commit falhar
+  logo depois — queda de conexão com o banco entre uma coisa e outra —, a notificação já
+  saiu e os pedidos continuam por avisar, então o ciclo seguinte avisa de novo. **Aviso
+  repetido ocasional é esperado**, e é o lado certo para errar: dois avisos incomodam,
+  nenhum aviso perde o cliente.
+- **Envio que falha não marca nada.** A unidade falha de propósito, e o ciclo seguinte
+  tenta os mesmos pedidos.
+- **Duas execuções ao mesmo tempo não duplicam.** O `SELECT` toma `FOR UPDATE SKIP
+  LOCKED`: quem chega primeiro tranca as linhas, quem chega depois não as enxerga e sai sem
+  fazer nada. Vale para timer atrasado somado a execução manual.
+- **O tempo de espera do envio é finito**: 15 segundos, cobrindo conexão e leitura. Um
+  serviço de notificação pendurado faz a unidade falhar, não travar.
 
 ## O que ainda falta aqui
 
