@@ -1,0 +1,14 @@
+[Unit]
+Description=Decko - aviso de pedido de contato novo
+
+[Timer]
+# De cinco em cinco minutos, porque o valor deste aviso e responder rapido: quem pediu
+# contato esta com o problema na cabeca agora, e meia hora depois ja esfriou. Na maioria
+# das vezes o comando roda e nao faz nada, que e barato.
+OnCalendar=*:0/5
+# Sem Persistent: se a maquina ficou desligada, nao adianta despejar o aviso atrasado na
+# volta — o lead continua marcado como por avisar e o primeiro ciclo normal pega ele.
+AccuracySec=30s
+
+[Install]
+WantedBy=timers.target

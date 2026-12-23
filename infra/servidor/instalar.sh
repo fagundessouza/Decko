@@ -221,6 +221,11 @@ sed "s|postgresql@18-main|postgresql@$PGVER-$PGCLUSTER|g" "$aqui/decko-limpeza.s
     > /etc/systemd/system/decko-limpeza.service
 chmod 644 /etc/systemd/system/decko-limpeza.service
 
+# O aviso de lead tambem fala com o banco, mesmo conserto de nome de cluster.
+sed "s|postgresql@18-main|postgresql@$PGVER-$PGCLUSTER|g" "$aqui/decko-aviso.service" \
+    > /etc/systemd/system/decko-aviso.service
+chmod 644 /etc/systemd/system/decko-aviso.service
+
 install -m 750 "$aqui/decko-backup.sh" /usr/local/sbin/
 install -m 750 "$aqui/decko-testar-restauracao.sh" /usr/local/sbin/
 install -m 750 "$aqui/decko-vigia.sh" /usr/local/sbin/
@@ -229,9 +234,10 @@ install -m 644 "$aqui/decko-vigia.service" /etc/systemd/system/
 install -m 644 "$aqui/decko-vigia.timer" /etc/systemd/system/
 install -m 644 "$aqui/decko-backup.timer" /etc/systemd/system/
 install -m 644 "$aqui/decko-limpeza.timer" /etc/systemd/system/
+install -m 644 "$aqui/decko-aviso.timer" /etc/systemd/system/
 systemctl daemon-reload
 systemctl enable --now decko-api.service decko-backup.timer decko-vigia.timer \
-    decko-limpeza.timer >/dev/null
+    decko-limpeza.timer decko-aviso.timer >/dev/null
 
 # ---------------------------------------------------------------- 5. nginx e certificado
 

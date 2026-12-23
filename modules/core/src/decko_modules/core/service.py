@@ -1,7 +1,7 @@
 """Regra de negócio de autenticação e sessão. Não conhece HTTP."""
 
 import uuid
-from collections.abc import Sequence
+from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -851,3 +851,92 @@ async def esquecer_ip_antigo(session: AsyncSession) -> int:
         update(Lead).where(Lead.ip.is_not(None), Lead.created_at < corte).values(ip=None)
     )
     return resultado.rowcount or 0
+
+
+@dataclass(frozen=True)
+class AvisoDeLead:
+    """O que o aviso de lead novo pode dizer, e nada alem disso.
+
+    **Nao carrega nome, e-mail, telefone nem mensagem, de proposito.** A politica de
+    privacidade publicada em ``web.decko.app.br/privacidade`` promete, com estas palavras:
+    "O que voce escreve no formulario nao sai daqui". O aviso sai da maquina para um
+    servico de notificacao de terceiro, entao mandar junto o que a pessoa digitou quebraria
+    em codigo a promessa que o projeto fez em documento legal — regra 2 do ``CLAUDE.md``.
+
+    O que vai e contagem, ramo e origem: nenhum deles identifica ninguem, e os tres juntos
+    ja dizem o que o dono precisa saber para decidir se abre o painel agora ou daqui a
+    pouco. Quem quer o nome abre o painel, que pede login.
+    """
+
+    quantos: int
+    por_segmento: tuple[tuple[str, int], ...]
+    por_origem: tuple[tuple[str, int], ...]
+
+    def texto(self) -> str:
+        """A mensagem como ela chega no celular."""
+        if self.quantos == 1:
+            cabeca = "1 pedido de contato novo no Decko"
+        else:
+            cabeca = f"{self.quantos} pedidos de contato novos no Decko"
+        linhas = [cabeca]
+        if self.por_segmento:
+            linhas.append("Ramo: " + ", ".join(f"{ramo} ({n})" for ramo, n in self.por_segmento))
+        if self.por_origem:
+            linhas.append(
+                "Origem: " + ", ".join(f"{origem} ({n})" for origem, n in self.por_origem)
+            )
+        return "\n".join(linhas)
+
+
+def _contar(valores: Sequence[str | None], quando_vazio: str) -> tuple[tuple[str, int], ...]:
+    """Agrupa e ordena do mais frequente para o menos, com desempate alfabetico."""
+    contagem: dict[str, int] = {}
+    for valor in valores:
+        chave = (valor or "").strip() or quando_vazio
+        contagem[chave] = contagem.get(chave, 0) + 1
+    return tuple(sorted(contagem.items(), key=lambda par: (-par[1], par[0])))
+
+
+async def avisar_leads_novos(
+    session: AsyncSession,
+    enviar: Callable[[str], Awaitable[None]],
+) -> AvisoDeLead | None:
+    """Avisa que chegou pedido de contato, e marca o que foi avisado.
+
+    Devolve ``None`` quando nao ha nada a avisar, que e o caso quase sempre — o timer roda
+    de cinco em cinco minutos e na maioria das vezes nao faz nada.
+
+    **Quem garante que nada se perde e a transacao, e nao a ordem das linhas.** Enviar e
+    marcar acontecem dentro do mesmo ``session.begin()`` de quem chama: se ``enviar``
+    levantar, a transacao cai inteira, nenhum lead fica marcado, e o ciclo seguinte tenta
+    de novo. Mandar antes de marcar e so leitura mais clara — trocar a ordem aqui dentro
+    nao muda o resultado, e um teste de mutacao confirmou isso.
+
+    O que **nao** pode e commitar a marca antes de mandar, ou mandar fora da transacao:
+    qualquer uma das duas perde o aviso em silencio na primeira falha de rede, que e
+    exatamente quando o aviso importa. Por isso esta funcao nao abre transacao propria.
+    """
+    leads = (
+        (
+            await session.execute(
+                select(Lead).where(Lead.avisado_em.is_(None)).order_by(Lead.created_at)
+            )
+        )
+        .scalars()
+        .all()
+    )
+    if not leads:
+        return None
+
+    aviso = AvisoDeLead(
+        quantos=len(leads),
+        por_segmento=_contar([lead.segmento for lead in leads], "nao informado"),
+        por_origem=_contar([lead.origem for lead in leads], "direto"),
+    )
+    await enviar(aviso.texto())
+
+    agora = datetime.now(UTC)
+    await session.execute(
+        update(Lead).where(Lead.id.in_([lead.id for lead in leads])).values(avisado_em=agora)
+    )
+    return aviso

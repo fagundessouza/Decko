@@ -165,6 +165,48 @@ systemctl list-timers decko-limpeza.timer
 journalctl -u decko-limpeza.service -n 20
 ```
 
+## O aviso de pedido de contato novo
+
+De cinco em cinco minutos o `decko-aviso.timer` dispara `decko-admin aviso-de-lead`, que
+procura pedido de contato ainda não avisado, manda uma notificação e marca o que avisou.
+Na maioria das vezes ele roda e não faz nada — é o esperado, e é barato.
+
+Existe porque o lead caía no banco e **ninguém ficava sabendo**. A página promete "a gente
+entra em contato pelo WhatsApp ou e-mail que você deixou", e isso dependia de alguém
+lembrar de abrir a tela de pedidos. Responder em minutos é a única vantagem que um
+fornecedor pequeno tem garantida sobre um grande; perder isso por esquecimento é caro.
+
+**O aviso não leva nome, e-mail, telefone nem mensagem.** Vai contagem, ramo e origem, e
+nada mais. O motivo não é capricho: a política publicada em
+`web.decko.app.br/privacidade` promete, com estas palavras, que *"o que você escreve no
+formulário não sai daqui"* — e a notificação sai da máquina para serviço de terceiro.
+Quem quer o nome abre o painel, que pede login. Há um teste que falha se alguém passar a
+mandar dado pessoal junto (`test_o_aviso_nao_leva_dado_de_quem_pediu`).
+
+### Configurar o destino
+
+O destino vem de variável de ambiente, em `/etc/decko/decko.env`, como todo o resto:
+
+```
+DECKO_AVISO_WEBHOOK_URL=https://ntfy.sh/<um-topico-que-so-voce-sabe>
+```
+
+É um POST de texto puro. Com a variável **vazia ou ausente** o comando diz que não há
+destino e sai com zero, para que um servidor sem ela não acumule falha de timer.
+
+O tópico do ntfy é segredo: quem souber dele lê os avisos. Escolha algo longo e
+aleatório, e instale o aplicativo do ntfy no celular inscrito nesse tópico.
+
+```bash
+systemctl list-timers decko-aviso.timer
+journalctl -u decko-aviso.service -n 20
+sudo -u decko DECKO_AVISO_WEBHOOK_URL=... \
+    uv run --frozen --no-dev decko-admin aviso-de-lead   # rodar à mão
+```
+
+Se o envio falhar, a unidade falha de propósito e **nada fica marcado**: o ciclo seguinte
+tenta os mesmos pedidos de novo.
+
 ## O que ainda falta aqui
 
 - **Limpar as regras de SSH antigas** na lista de segurança da Oracle. Há `/32` de IPs

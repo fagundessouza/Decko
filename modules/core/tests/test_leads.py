@@ -13,6 +13,7 @@ import uuid
 from collections.abc import AsyncIterator
 from datetime import UTC, datetime, timedelta
 
+import pytest
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import delete, select
@@ -259,3 +260,131 @@ async def test_o_ip_velho_e_esquecido_e_o_pedido_fica(client: AsyncClient) -> No
         lead = (await session.execute(select(Lead))).scalars().one()
     assert lead.ip is None
     assert lead.nome == "Maria da Lavoura"
+
+
+# --------------------------------------------------- avisar que chegou pedido
+
+
+async def test_o_aviso_sai_com_contagem_ramo_e_origem(client: AsyncClient) -> None:
+    """E e o que o dono precisa para decidir se abre o painel agora."""
+    await client.post(f"{CORE}/leads", json=_pedido())
+    await client.post(
+        f"{CORE}/leads", json=_pedido(email="outro@fazendadoteste.com.br", segmento="pdv")
+    )
+
+    enviados: list[str] = []
+
+    async def enviar(texto: str) -> None:
+        enviados.append(texto)
+
+    async with SessionFactory() as session, session.begin():
+        aviso = await service.avisar_leads_novos(session, enviar)
+
+    assert aviso is not None
+    assert aviso.quantos == 2
+    assert len(enviados) == 1
+    assert "2 pedidos de contato novos no Decko" in enviados[0]
+    assert "agro (1)" in enviados[0]
+    assert "pdv (1)" in enviados[0]
+    assert "busca-google (2)" in enviados[0]
+
+
+async def test_o_aviso_nao_leva_dado_de_quem_pediu(client: AsyncClient) -> None:
+    """A politica publicada promete que o que a pessoa digita nao sai daqui.
+
+    O aviso vai para servico de notificacao de terceiro. Se este teste quebrar, alguem
+    passou a mandar dado pessoal para fora e a promessa virou mentira.
+    """
+    await client.post(f"{CORE}/leads", json=_pedido(), headers={"CF-Connecting-IP": "203.0.113.9"})
+
+    enviados: list[str] = []
+
+    async def enviar(texto: str) -> None:
+        enviados.append(texto)
+
+    async with SessionFactory() as session, session.begin():
+        await service.avisar_leads_novos(session, enviar)
+
+    texto = enviados[0]
+    for vazamento in (
+        "Maria da Lavoura",
+        "maria@fazendadoteste.com.br",
+        "Fazenda do Teste",
+        "64999990000",
+        "Quero conhecer o sistema.",
+        "203.0.113.9",
+    ):
+        assert vazamento not in texto, f"dado pessoal vazou no aviso: {vazamento}"
+
+
+async def test_o_mesmo_pedido_nao_e_avisado_duas_vezes(client: AsyncClient) -> None:
+    """O timer roda de cinco em cinco minutos; sem a marca, reavisaria para sempre."""
+    await client.post(f"{CORE}/leads", json=_pedido())
+
+    chamadas: list[str] = []
+
+    async def enviar(texto: str) -> None:
+        chamadas.append(texto)
+
+    async with SessionFactory() as session, session.begin():
+        primeiro = await service.avisar_leads_novos(session, enviar)
+    async with SessionFactory() as session, session.begin():
+        segundo = await service.avisar_leads_novos(session, enviar)
+
+    assert primeiro is not None
+    assert segundo is None
+    assert len(chamadas) == 1
+
+    async with SessionFactory() as session:
+        lead = (await session.execute(select(Lead))).scalars().one()
+    assert lead.avisado_em is not None
+    # Avisar nao e atender: quem recebeu o aviso ainda nao falou com a pessoa.
+    assert lead.atendido_em is None
+
+
+async def test_envio_que_falha_nao_marca_e_o_ciclo_seguinte_tenta_de_novo(
+    client: AsyncClient,
+) -> None:
+    """A transacao e que garante isto: envio e marca caem juntos ou passam juntos.
+
+    Prova o que importa de verdade — depois de uma falha de rede o lead continua por
+    avisar, entao o proximo ciclo do timer avisa. Nao prova a ordem das linhas dentro da
+    funcao, que um teste de mutacao mostrou ser indiferente aqui.
+    """
+    await client.post(f"{CORE}/leads", json=_pedido())
+
+    async def enviar_quebrado(_: str) -> None:
+        raise RuntimeError("rede caiu no meio do aviso")
+
+    with pytest.raises(RuntimeError):
+        async with SessionFactory() as session, session.begin():
+            await service.avisar_leads_novos(session, enviar_quebrado)
+
+    async with SessionFactory() as session:
+        lead = (await session.execute(select(Lead))).scalars().one()
+    assert lead.avisado_em is None, "o lead foi marcado mesmo com o envio falhando"
+
+    entregues: list[str] = []
+
+    async def enviar(texto: str) -> None:
+        entregues.append(texto)
+
+    async with SessionFactory() as session, session.begin():
+        aviso = await service.avisar_leads_novos(session, enviar)
+
+    assert aviso is not None
+    assert len(entregues) == 1
+
+
+async def test_sem_pedido_novo_o_aviso_nao_manda_nada() -> None:
+    """Que e o caso quase sempre: o timer roda muito e avisa pouco."""
+    chamadas: list[str] = []
+
+    async def enviar(texto: str) -> None:
+        chamadas.append(texto)
+
+    async with SessionFactory() as session, session.begin():
+        aviso = await service.avisar_leads_novos(session, enviar)
+
+    assert aviso is None
+    assert chamadas == []

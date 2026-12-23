@@ -24,6 +24,7 @@ import unicodedata
 from collections.abc import Sequence
 from datetime import UTC, datetime
 
+import httpx
 from pydantic import EmailStr, TypeAdapter, ValidationError
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -460,6 +461,55 @@ async def _run_limpeza(_: argparse.Namespace) -> int:
     return 0
 
 
+async def _run_aviso_de_lead(_: argparse.Namespace) -> int:
+    """Avisa que chegou pedido de contato pela página.
+
+    Existe porque o lead caia no banco e **ninguém ficava sabendo**: a página promete "a
+    gente entra em contato" e isso dependia de alguém lembrar de abrir a tela. Promessa
+    feita a quem deixou o telefone precisa de alguem que a cumpra, e esperar o dono lembrar
+    nao e cumprir.
+
+    Roda por `systemd` de cinco em cinco minutos. Na maioria das vezes nao faz nada, que e
+    o esperado. Ver `infra/servidor/README.md`.
+
+    **O aviso nao leva nome, e-mail, telefone nem mensagem** — o motivo esta em
+    `AvisoDeLead`, no servico do `core`, e ele e a politica de privacidade publicada.
+    """
+    destino = get_settings().aviso_webhook_url.strip()
+    if not destino:
+        # Sair com zero, e nao com erro: um servidor sem a variavel definida nao deve
+        # acumular falha de timer de cinco em cinco minutos por uma escolha de quem
+        # instalou.
+        print("Sem destino de aviso configurado (DECKO_AVISO_WEBHOOK_URL). Nada a fazer.")
+        return 0
+
+    async def enviar(texto: str) -> None:
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            resposta = await client.post(
+                destino,
+                content=texto.encode("utf-8"),
+                headers={"Content-Type": "text/plain; charset=utf-8"},
+            )
+            resposta.raise_for_status()
+
+    try:
+        async with SessionFactory() as session, session.begin():
+            aviso = await service.avisar_leads_novos(session, enviar)
+    except httpx.HTTPError as exc:
+        # Falhar alto e de proposito: o systemd marca a unidade como falha, e o proximo
+        # ciclo tenta de novo com os mesmos leads, porque nada foi marcado.
+        print(f"Aviso nao enviado ({type(exc).__name__}): {exc}", file=sys.stderr)
+        return 1
+    finally:
+        await engine.dispose()
+
+    if aviso is None:
+        print("Nenhum pedido de contato novo.")
+    else:
+        print(f"Avisado: {aviso.quantos} pedido(s) de contato.")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         prog="decko-admin", description="Comandos administrativos do Decko."
@@ -515,6 +565,12 @@ def main() -> int:
         help="Apaga o IP dos pedidos de contato com mais de sessenta dias.",
     )
     limpeza.set_defaults(handler=_run_limpeza)
+
+    aviso = sub.add_parser(
+        "aviso-de-lead",
+        help="Avisa que chegou pedido de contato pela pagina, e marca o que foi avisado.",
+    )
+    aviso.set_defaults(handler=_run_aviso_de_lead)
 
     args = parser.parse_args()
 

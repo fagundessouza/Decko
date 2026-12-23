@@ -47,6 +47,18 @@ class Settings(BaseSettings):
     db_pool_size: int = 10
     db_max_overflow: int = 5
 
+    # Para onde sai o aviso de que chegou pedido de contato pela página. Um POST de texto
+    # puro, no formato do ntfy: `https://ntfy.sh/<um-tópico-que-só-você-sabe>`.
+    #
+    # Vazio é o padrão, e quer dizer **não avisa ninguém**: sem isso o comando
+    # `decko-admin aviso-de-lead` diz que não há destino e sai sem erro, para que um
+    # servidor sem a variável não acumule falha de timer.
+    #
+    # O tópico do ntfy é segredo, porque quem souber dele lê os avisos — por isso vem de
+    # variável de ambiente, como todo o resto (regra 3 do `CLAUDE.md`). O que trafega por
+    # ali não tem dado de ninguém: ver `AvisoDeLead`, no serviço do `core`.
+    aviso_webhook_url: str = ""
+
     @property
     def allowed_origins(self) -> list[str]:
         """As origens, separadas, sem espaço em branco e sem barra no fim.

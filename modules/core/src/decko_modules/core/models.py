@@ -385,4 +385,9 @@ class Lead(TimestampMixin, Base):
     ip: Mapped[str | None] = mapped_column(String(45), nullable=True)
     #: Quando alguém falou com a pessoa. Nulo é "ainda não".
     atendido_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    #: Quando o dono foi avisado de que este pedido chegou. Nulo é "ninguém sabe ainda".
+    #: É o que torna o aviso automático idempotente: sem esta marca, um timer de cinco em
+    #: cinco minutos reavisaria o mesmo pedido para sempre. Não se confunde com
+    #: ``atendido_em``, que é ter falado com a pessoa — aqui é só ter ficado sabendo.
+    avisado_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     observacao: Mapped[str | None] = mapped_column(Text, nullable=True)

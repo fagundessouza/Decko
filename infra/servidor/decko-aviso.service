@@ -1,0 +1,27 @@
+[Unit]
+Description=Decko - avisar que chegou pedido de contato pela pagina
+Documentation=https://github.com/fagundessouza/Decko
+Requires=postgresql@18-main.service
+After=postgresql@18-main.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=decko
+Group=decko
+WorkingDirectory=/opt/decko/app
+Environment=HOME=/opt/decko
+EnvironmentFile=/etc/decko/decko.env
+ExecStart=/usr/local/bin/uv run --frozen --no-dev decko-admin aviso-de-lead
+
+# Mesmo cerco da API, com uma diferenca: isto **sai** para a rede, porque o aviso vai para
+# um servico de notificacao. O que sai nao tem dado de ninguem — ver `AvisoDeLead`, no
+# servico do `core`, e a politica em web.decko.app.br/privacidade.
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/opt/decko
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
