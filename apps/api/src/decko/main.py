@@ -32,6 +32,10 @@ def create_app() -> FastAPI:
         version="0.1.0",
         docs_url="/docs" if not settings.is_production else None,
         redoc_url=None,
+        # Fechar só ``/docs`` não fecha nada: a página de documentação é só um leitor,
+        # e o conteúdo mora aqui. Sem esta linha, ``/openapi.json`` continua servindo o
+        # mapa inteiro — toda rota, todo campo de todo esquema — a quem pedir.
+        openapi_url="/openapi.json" if not settings.is_production else None,
         lifespan=lifespan,
     )
 

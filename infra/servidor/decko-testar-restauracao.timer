@@ -1,0 +1,15 @@
+[Unit]
+Description=Decko - prova semanal de que a copia restaura
+
+[Timer]
+# Domingo de madrugada, depois do backup das 03:30. Semanal e nao diario porque a
+# restauracao cria e apaga um banco inteiro: diario custaria E/S todo dia para
+# responder uma pergunta que nao muda todo dia.
+OnCalendar=Sun *-*-* 04:10:00
+# Se a maquina estava desligada na hora, roda quando voltar. Copia que nunca foi
+# restaurada nao e copia, e deixar de perguntar nao e resposta.
+Persistent=true
+RandomizedDelaySec=300
+
+[Install]
+WantedBy=timers.target

@@ -235,9 +235,11 @@ install -m 644 "$aqui/decko-vigia.timer" /etc/systemd/system/
 install -m 644 "$aqui/decko-backup.timer" /etc/systemd/system/
 install -m 644 "$aqui/decko-limpeza.timer" /etc/systemd/system/
 install -m 644 "$aqui/decko-aviso.timer" /etc/systemd/system/
+install -m 644 "$aqui/decko-testar-restauracao.service" /etc/systemd/system/
+install -m 644 "$aqui/decko-testar-restauracao.timer" /etc/systemd/system/
 systemctl daemon-reload
 systemctl enable --now decko-api.service decko-backup.timer decko-vigia.timer \
-    decko-limpeza.timer decko-aviso.timer >/dev/null
+    decko-limpeza.timer decko-aviso.timer decko-testar-restauracao.timer >/dev/null
 
 # ---------------------------------------------------------------- 5. nginx e certificado
 
@@ -252,12 +254,27 @@ if [ -n "$NGINX_HOST" ]; then
     # existem aqui foram emitidos assim, com /var/www/acme, e a renovacao automatica deles
     # depende disso. Trazer um segundo mecanismo faria dois jeitos de renovar certificado
     # no mesmo servidor, e o que quebra calado e sempre o que ninguem lembra que existe.
+    # O encaminhamento vive num trecho a parte porque o nginx nao herda proxy_pass de
+    # um location para outro: cada location travado repete o encaminhamento inteiro, e
+    # copia repetida a mao e copia que diverge.
+    install -d -m 755 /etc/nginx/snippets
+    install -m 644 "$aqui/decko-api-proxy.conf" /etc/nginx/snippets/decko-api-proxy.conf
+
     ACME=/var/www/acme
     mkdir -p "$ACME"
     chown -R www-data:www-data "$ACME" 2>/dev/null || true
 
     escreve_bloco_http() {
         cat > /etc/nginx/sites-available/decko.conf <<NGINX
+# Trava de tentativas por endereco de origem. Estas zonas ficam no contexto http, que
+# e onde sites-enabled e incluido, e precisam vir antes de qualquer server.
+#
+# O prefixo decko_ nao e enfeite: esta maquina serve mais de um projeto, e zona com
+# nome repetido derruba a configuracao inteira, levando os vizinhos junto.
+limit_req_zone  \$binary_remote_addr zone=decko_login:10m rate=10r/m;
+limit_req_zone  \$binary_remote_addr zone=decko_lead:10m  rate=6r/m;
+limit_conn_zone \$binary_remote_addr zone=decko_con:10m;
+
 server {
     listen 80;
     listen [::]:80;
@@ -303,16 +320,41 @@ $HTTP2
     # recusaria os dois com um 413 que nao explica nada a quem esta no campo.
     client_max_body_size 25m;
 
+    # Nao anunciar a versao: quem varre a internet procura versao com falha conhecida.
+    server_tokens off;
+
+    # A tela ja recebia estes cabecalhos pela Vercel; a API nao recebia nenhum.
+    #
+    # Ficam no server, e nenhum location abaixo declara cabecalho proprio: no nginx,
+    # um add_header dentro de location descarta TODOS os herdados do server, e o
+    # buraco que isso abre nao aparece ate alguem ir conferir.
+    add_header Strict-Transport-Security "max-age=63072000"                 always;
+    add_header X-Content-Type-Options    "nosniff"                          always;
+    add_header X-Frame-Options           "DENY"                             always;
+    add_header Referrer-Policy           "strict-origin-when-cross-origin"  always;
+    # A API nao desenha tela: nada deve ser carregado nem embutido a partir dela.
+    add_header Content-Security-Policy   "default-src 'none'; frame-ancestors 'none'" always;
+
+    # 503 diz "o servidor teve um problema" e convida o cliente legitimo a repetir.
+    # 429 diz a verdade: foi voce que pediu demais.
+    limit_req_status  429;
+    limit_conn_status 429;
+    limit_conn decko_con 24;
+
+    # Entrar no sistema. Sem isto, senha pode ser tentada sem fim.
+    location = /api/v1/core/auth/login {
+        limit_req zone=decko_login burst=5 nodelay;
+        include /etc/nginx/snippets/decko-api-proxy.conf;
+    }
+
+    # Pedido de contato pela landing: aberto de proposito, e por isso alvo de robo.
+    location = /api/v1/core/leads {
+        limit_req zone=decko_lead burst=3 nodelay;
+        include /etc/nginx/snippets/decko-api-proxy.conf;
+    }
+
     location / {
-        proxy_pass http://127.0.0.1:8000;
-        proxy_http_version 1.1;
-        proxy_set_header Host              \$host;
-        proxy_set_header X-Real-IP         \$remote_addr;
-        proxy_set_header X-Forwarded-For   \$proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto \$scheme;
-        # A importacao de voo le planilha inteira antes de responder; 60s do padrao
-        # cortaria o pedido no meio e o operador veria "erro" num processo que deu certo.
-        proxy_read_timeout 120s;
+        include /etc/nginx/snippets/decko-api-proxy.conf;
     }
 }
 NGINX

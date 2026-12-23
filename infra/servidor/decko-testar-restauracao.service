@@ -1,0 +1,8 @@
+[Unit]
+Description=Decko - prova que a copia de seguranca restaura
+# Depois do backup: a copia que interessa testar e a mais recente, e testar a de
+# ontem quando a de hoje ja existe prova menos do que parece.
+After=decko-backup.service
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/decko-testar-restauracao.sh
