@@ -19,6 +19,7 @@ O que cada caso protege, e por que cada um é uma propriedade e não um detalhe:
 from __future__ import annotations
 
 import base64
+import warnings
 
 import pytest
 
@@ -127,6 +128,56 @@ def test_chave_de_tamanho_errado_e_recusada(monkeypatch: pytest.MonkeyPatch) -> 
     try:
         with pytest.raises(ChaveAusenteError, match="32 bytes"):
             cifrar(CPF)
+    finally:
+        config.get_settings.cache_clear()
+
+
+def test_chave_no_alfabeto_padrao_do_base64_serve(monkeypatch: pytest.MonkeyPatch) -> None:
+    """``openssl rand -base64``, que os instaladores usam, produz ``+`` e ``/``.
+
+    O que este caso guarda é uma bomba-relógio: ``urlsafe_b64decode`` aceita esses caracteres
+    hoje, mas o Python 3.15 já avisa que vai passar a **descartá-los**. No dia dessa mudança a
+    mesma variável de ambiente derivaria uma chave diferente, em silêncio, e todo documento
+    gravado viraria ilegível — longe da causa, meses depois.
+
+    **Este caso ainda não tem dentes, e o motivo precisa ser dito.** O aviso só existe a partir
+    do 3.15; aqui e na esteira o Python é 3.13, onde decodificar com o alfabeto errado funciona
+    e nem avisa. O teste de mutação confirmou: devolver o defeito **não** faz este caso falhar
+    hoje. Ele passa a falhar no dia em que a esteira rodar a mesma versão que o servidor — que
+    é justamente o que falta alinhar.
+    """
+    cru = b"\xfb\xff\xfe" + b"k" * 29  # força ``+`` e ``/`` no base64 padrão
+    padrao = base64.b64encode(cru).decode()
+    assert "+" in padrao or "/" in padrao, "este caso precisa de uma chave com + ou /"
+
+    monkeypatch.setenv("DECKO_ENCRYPTION_KEY", padrao)
+    config.get_settings.cache_clear()
+    try:
+        # Todo aviso vira erro aqui dentro, e é isto que faz o caso ter dentes: decodificar
+        # com o alfabeto errado **funciona hoje** e só emite ``FutureWarning``. Sem transformar
+        # o aviso em erro, este teste passaria com o defeito de volta no lugar — foi o que o
+        # teste de mutação mostrou.
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            assert decifrar(cifrar(CPF)) == CPF
+    finally:
+        config.get_settings.cache_clear()
+
+
+def test_os_dois_alfabetos_dao_a_mesma_chave(monkeypatch: pytest.MonkeyPatch) -> None:
+    """O mesmo segredo escrito nos dois alfabetos abre o dado um do outro.
+
+    É o que garante que trocar a forma de escrever a variável não perde dado nenhum.
+    """
+    cru = b"\xfb\xff\xfe" + b"k" * 29
+    monkeypatch.setenv("DECKO_ENCRYPTION_KEY", base64.b64encode(cru).decode())
+    config.get_settings.cache_clear()
+    cifrado = cifrar(CPF)
+
+    monkeypatch.setenv("DECKO_ENCRYPTION_KEY", base64.urlsafe_b64encode(cru).decode())
+    config.get_settings.cache_clear()
+    try:
+        assert decifrar(cifrado) == CPF
     finally:
         config.get_settings.cache_clear()
 

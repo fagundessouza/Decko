@@ -74,8 +74,18 @@ def _chave_mestra() -> bytes:
             "DECKO_ENCRYPTION_KEY não está configurada. Sem ela o sistema não grava "
             "CPF nem CNPJ de pessoa, porque gravar em texto puro seria pior que recusar."
         )
+    # Os dois alfabetos do base64 são aceitos, e isto não é conveniência: é o conserto de uma
+    # bomba-relógio.
+    #
+    # ``openssl rand -base64 32``, que os instaladores usam, produz o alfabeto **padrão** (com
+    # ``+`` e ``/``). ``base64.urlsafe_b64decode`` hoje aceita esses caracteres, mas o Python
+    # já avisa que vai passar a **descartá-los**. No dia dessa atualização a mesma variável de
+    # ambiente derivaria uma chave diferente, em silêncio, e **todo documento gravado viraria
+    # ilegível** — a falha apareceria como "documento ilegível" muito depois, longe da causa.
+    #
+    # A tradução deixa os dois alfabetos darem sempre os mesmos 32 bytes, hoje e depois.
     try:
-        chave = base64.urlsafe_b64decode(bruta)
+        chave = base64.b64decode(bruta.strip().replace("-", "+").replace("_", "/"), validate=True)
     except (ValueError, TypeError) as exc:
         raise ChaveAusenteError("DECKO_ENCRYPTION_KEY não está em base64 válido.") from exc
     if len(chave) != 32:
