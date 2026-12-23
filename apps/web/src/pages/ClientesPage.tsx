@@ -196,7 +196,16 @@ export function ClientesPage({ onBack }: Props) {
     }
   }
 
-  const campo = (chave: keyof Formulario) => ({
+  /** As chaves do formulário que guardam texto.
+   *
+   * `cpf_cnpj_mascarado` é booleano e mora no mesmo objeto, então `keyof Formulario`
+   * passou a incluir um campo que não é texto — e `TextField` não aceita booleano. Esta
+   * projeção deixa a diferença no tipo, em vez de deixar para o erro em tela. */
+  type CampoDeTexto = {
+    [K in keyof Formulario]: Formulario[K] extends string ? K : never;
+  }[keyof Formulario];
+
+  const campo = (chave: CampoDeTexto) => ({
     value: form[chave],
     onChange: (event: { target: { value: string } }) =>
       setForm((atual) => ({ ...atual, [chave]: event.target.value })),
