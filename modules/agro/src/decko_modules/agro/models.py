@@ -28,8 +28,9 @@ from sqlalchemy import (
 )
 from sqlalchemy.dialects.postgresql import ARRAY, INET, JSONB
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
+from decko.crypto import DocumentoCifrado, IndiceCego
 from decko.db import Base, TenantMixin, TimestampMixin, primary_key
 from decko_modules.agro.enums import (
     Cultura,
@@ -58,12 +59,27 @@ class Client(TenantMixin, TimestampMixin, Base):
 
     __tablename__ = "agro_client"
     __table_args__ = (
-        UniqueConstraint("tenant_id", "cpf_cnpj", name="uq_agro_client_tenant_id_cpf_cnpj"),
+        # A unicidade mora no índice cego: cifra autenticada produz texto diferente a cada
+        # gravação, e unicidade sobre ela aceitaria o mesmo documento duas vezes.
+        UniqueConstraint("tenant_id", "cpf_cnpj_indice", name="uq_agro_client_tenant_id_cpf_cnpj"),
     )
 
     id: Mapped[uuid.UUID] = primary_key()
     nome: Mapped[str] = mapped_column(String(200), nullable=False)
-    cpf_cnpj: Mapped[str] = mapped_column(String(14), nullable=False)
+    # **Guardado cifrado** — ``docs/adr/0031-documento-de-pessoa-criptografado.md``. O
+    # contratante da pulverização pode ser pessoa física (o produtor) ou empresa; a coluna é
+    # cifrada inteira porque decidir por linha dependeria de confiar num campo de tipo, e um
+    # tipo errado deixaria um CPF em texto puro sem ninguém notar.
+    cpf_cnpj: Mapped[str] = mapped_column(DocumentoCifrado, nullable=False)
+    # O HMAC que sustenta a unicidade, já que o documento cifrado muda a cada gravação.
+    cpf_cnpj_indice: Mapped[str] = mapped_column(IndiceCego, nullable=False)
+
+    @validates("cpf_cnpj")
+    def _espelhar_indice(self, _campo: str, valor: str) -> str:
+        """Mantém o índice cego em dia sozinho. Ver o mesmo validador em ``clientes``."""
+        self.cpf_cnpj_indice = valor
+        return valor
+
     telefone: Mapped[str | None] = mapped_column(String(20), nullable=True)
     email: Mapped[str | None] = mapped_column(String(320), nullable=True)
 
@@ -138,7 +154,11 @@ class Pilot(TenantMixin, TimestampMixin, Base):
     canac: Mapped[str | None] = mapped_column(String(20), nullable=True)
     # Preenchido quando o piloto também assina como engenheiro agrônomo.
     crea: Mapped[str | None] = mapped_column(String(40), nullable=True)
-    cpf: Mapped[str | None] = mapped_column(String(14), nullable=True)
+    # **Guardado cifrado.** O piloto é sempre pessoa física, então aqui é sempre CPF — é o
+    # caso mais claro de dado pessoal no sistema. Sem índice cego: ninguém consulta nem exige
+    # unicidade neste campo, e criar índice para busca que não existe seria abstração para
+    # caso hipotético (ADR 0031, decisão 4).
+    cpf: Mapped[str | None] = mapped_column(DocumentoCifrado, nullable=True)
     telefone: Mapped[str | None] = mapped_column(String(20), nullable=True)
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
 

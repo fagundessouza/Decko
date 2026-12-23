@@ -2,6 +2,7 @@ import uuid
 from typing import Annotated
 
 from pydantic import BaseModel, BeforeValidator, ConfigDict, EmailStr, Field, field_validator
+from pydantic_core import PydanticCustomError
 
 from decko.documents import pydantic_cpf_cnpj
 from decko_modules.clientes.models import TipoPessoa
@@ -15,6 +16,18 @@ def _optional_documento(value: str | None) -> str | None:
     """
     if value is None or value.strip() == "":
         return None
+    # Valor mascarado nunca pode voltar como se fosse documento.
+    #
+    # O caso real: quem não tem ``clientes.cliente.documento`` recebe ``***.982.247-**`` na
+    # listagem. Se a tela devolvesse isso num salvamento, o CPF verdadeiro seria sobrescrito
+    # pela máscara — perda silenciosa do dado que esta mudança existe para proteger.
+    # Ver ``docs/adr/0031-documento-de-pessoa-criptografado.md``, decisão 5.
+    if "*" in value:
+        raise PydanticCustomError(
+            "cpf_cnpj",
+            "Este documento está oculto para você. Peça a permissão de ver documento, ou "
+            "deixe o campo como está — salvar assim apagaria o documento verdadeiro.",
+        )
     return pydantic_cpf_cnpj(value)
 
 
@@ -77,6 +90,10 @@ class ClienteOut(BaseModel):
     tenant_assinante_id: uuid.UUID | None = None
 
     cpf_cnpj: str | None
+    # Diz à tela que o documento acima está escondido, para ela bloquear o campo em vez de
+    # deixar o usuário salvar a máscara por cima do documento. Sem isto a tela não tem como
+    # saber: ``***.982.247-**`` é só texto.
+    cpf_cnpj_mascarado: bool = False
     inscricao_estadual: str | None
 
     email: str | None

@@ -112,6 +112,29 @@ Objetivo: uma pessoa consegue entrar no sistema, e a empresa dela está isolada 
       22/12/2026 fez à mão — à mão só vale no dia; esta roda em toda alteração. O primeiro
       rascunho dela passava vazio, porque o FastAPI guarda rota de router incluído fora de
       `app.routes`; por isso o teste tem trava contra si mesmo
+- [x] **CPF e CNPJ passam a ser guardados cifrados** (23/12/2026). Estavam em texto puro em
+      quatro colunas, em três módulos: quem conseguisse uma cópia do banco levava os CPF
+      junto, e o CLAUDE.md manda criptografia entrar com a funcionalidade, não depois. Agora
+      a cifra é AES-GCM na aplicação, com chave em variável de ambiente, e um **índice cego**
+      (HMAC) sustenta a unicidade e a busca, que a cifra sozinha quebraria. A
+      `docs/adr/0031-documento-de-pessoa-criptografado.md` registra por que não é `pgcrypto`
+      (a chave viajaria dentro do SQL e apareceria em `pg_stat_statements` e em log de consulta
+      lenta), por que não é cifra determinística (o conjunto de CPF é finito e pequeno: daria
+      para pré-calcular todos) e por que não existe modo desligado. Documento sai **mascarado**
+      por padrão; inteiro só com a permissão nova, e aí a leitura entra na trilha — exceção
+      declarada à ADR 0029, porque quando o vazamento é de dado pessoal a pergunta da
+      autoridade não é quem alterou, é quem teve acesso. CNPJ sai inteiro mesmo mascarando,
+      porque é registro público de empresa e sai impresso em toda nota.
+
+      Duas coisas aprendidas pagando: a migração de aterro **não enxergava as linhas**, porque
+      `agro_client` tem RLS com FORCE e o papel de migração nem a contorna nem pode desligá-la
+      — ela agora percorre as empresas e põe o GUC em cada uma. E a busca por documento era por
+      prefixo, o que a cifra torna impossível: **documento agora casa inteiro ou não casa**. O
+      caso do balcão (ler o documento no cartão e digitar inteiro) continua funcionando;
+      metade acha só por nome. A tela bloqueia o campo quando o documento vem escondido, e o
+      esquema recusa valor mascarado na entrada: sem isso, salvar um cadastro gravaria
+      `***.982.247-**` por cima do CPF verdadeiro — perda silenciosa do dado que a mudança
+      existe para proteger
 - [x] Tela de consulta da trilha: `GET /core/audit` com filtro por grupo, página e total,
       e a tela que traduz a ação para o português. A permissão `core.audit.read` existia no
       manifesto desde o começo sem consumidor nenhum — escrever a trilha sem poder

@@ -69,6 +69,16 @@ class Settings(BaseSettings):
     # só publica o servidor de testes (``https://api-sandbox.asaas.com``) e a página de
     # ambientes respondeu 404 — chutar o endereço de produção num módulo que move dinheiro
     # é pior que exigir que alguém confira na conta e preencha.
+    # Cifra do CPF e do CNPJ de pessoa guardados no banco —
+    # ``docs/adr/0031-documento-de-pessoa-criptografado.md``.
+    #
+    # **Perder esta chave é perder o dado.** O backup do banco não a carrega, de propósito.
+    #
+    # Vazia, o sistema **recusa gravar** documento de pessoa em vez de gravar em texto puro:
+    # instalação que aceitasse gravar sem chave guardaria CPF aberto achando que está
+    # protegido, que é o pior resultado possível. Quem não guarda CPF opera sem ela.
+    encryption_key: str = ""
+
     asaas_api_url: str = ""
     asaas_api_key: str = ""
     # Não é a chave de API: a própria doc do Asaas pede para não reusar uma como token de

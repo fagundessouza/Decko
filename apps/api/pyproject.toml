@@ -12,6 +12,9 @@ dependencies = [
     "asyncpg>=0.30",
     "alembic>=1.17",
     "psycopg[binary]>=3.2",
+    # Cifra o CPF guardado no banco - ver docs/adr/0031-documento-de-pessoa-criptografado.md.
+    # Nenhuma alternativa na biblioteca padrao cifra: hashlib e hmac resumem, nao cifram.
+    "cryptography>=46.0",
 ]
 
 [build-system]

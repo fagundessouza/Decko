@@ -23,6 +23,10 @@ provides = [
   "clientes.cliente.read",
   "clientes.cliente.write",
   "clientes.cliente.deactivate",
+  # Ver o CPF inteiro, e nao mascarado. Separada de `read` de proposito: quem atende no
+  # balcao precisa achar o cliente, nao precisa do documento dele na tela.
+  # Ver docs/adr/0031-documento-de-pessoa-criptografado.md, decisao 5.
+  "clientes.cliente.documento",
 ]
 
 [menu]

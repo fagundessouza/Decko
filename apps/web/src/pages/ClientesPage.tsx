@@ -33,6 +33,7 @@ const VAZIO = {
   nome: "",
   apelido: "",
   cpf_cnpj: "",
+  cpf_cnpj_mascarado: false,
   inscricao_estadual: "",
   email: "",
   telefone: "",
@@ -53,7 +54,10 @@ function doCliente(cliente: Cliente): Formulario {
     tipo: cliente.tipo,
     nome: cliente.nome,
     apelido: cliente.apelido ?? "",
+    // Documento escondido entra no formulário como veio, e o campo fica só de leitura:
+    // deixar editável faria o usuário salvar a máscara por cima do CPF verdadeiro.
     cpf_cnpj: cliente.cpf_cnpj ? formatCpfCnpj(cliente.cpf_cnpj) : "",
+    cpf_cnpj_mascarado: cliente.cpf_cnpj_mascarado ?? false,
     inscricao_estadual: cliente.inscricao_estadual ?? "",
     email: cliente.email ?? "",
     telefone: cliente.telefone ?? "",
@@ -150,7 +154,9 @@ export function ClientesPage({ onBack }: Props) {
        * telefone de um cliente desligaria a empresa dele da assinatura — em silêncio.
        * Quem liga e desliga é a tela "Meus clientes". Ver ADR 0021, decisão 4. */
       tenant_assinante_id: editando?.tenant_assinante_id ?? null,
-      cpf_cnpj: ouNulo(form.cpf_cnpj),
+      // Documento escondido **não volta**: mandá-lo gravaria a máscara no lugar do CPF.
+      // Omitir o campo deixa o servidor com o que já tinha.
+      ...(form.cpf_cnpj_mascarado ? {} : { cpf_cnpj: ouNulo(form.cpf_cnpj) }),
       inscricao_estadual: ouNulo(form.inscricao_estadual),
       email: ouNulo(form.email),
       telefone: ouNulo(form.telefone),
@@ -353,8 +359,13 @@ export function ClientesPage({ onBack }: Props) {
 
           <TextField
             label={form.tipo === "juridica" ? "CNPJ" : "CPF"}
-            hint="Opcional."
+            hint={
+              form.cpf_cnpj_mascarado
+                ? "Escondido: você não tem permissão para ver o documento inteiro."
+                : "Opcional."
+            }
             inputMode="numeric"
+            readOnly={form.cpf_cnpj_mascarado}
             {...campo("cpf_cnpj")}
           />
           {form.tipo === "juridica" && (

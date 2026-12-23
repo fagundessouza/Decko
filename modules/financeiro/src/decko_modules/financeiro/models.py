@@ -27,6 +27,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from decko.crypto import DocumentoCifrado
 from decko.db import Base, TenantMixin, TimestampMixin, primary_key
 
 
@@ -131,7 +132,10 @@ class Despesa(TenantMixin, TimestampMixin, Base):
     # Texto, e não cadastro — ADR 0024, decisão 3. A soma que interessa é por vencimento,
     # e nenhuma grafia de fornecedor atrapalha isso.
     fornecedor_nome: Mapped[str | None] = mapped_column(String(200), nullable=True)
-    fornecedor_cpf_cnpj: Mapped[str | None] = mapped_column(String(14), nullable=True)
+    # **Guardado cifrado** — ``docs/adr/0031-documento-de-pessoa-criptografado.md``. Quem
+    # recebeu a despesa pode ser prestador pessoa física, e aí é CPF. Sem índice cego: não há
+    # unicidade nem busca por este campo.
+    fornecedor_cpf_cnpj: Mapped[str | None] = mapped_column(DocumentoCifrado, nullable=True)
 
     valor: Mapped[Decimal] = mapped_column(Numeric(18, 2), nullable=False)
     vencimento: Mapped[date] = mapped_column(Date, nullable=False)

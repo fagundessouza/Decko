@@ -13,6 +13,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from decko.documents import CNPJ_LENGTH, CPF_LENGTH
 from decko_modules.clientes.models import Cliente
 from decko_modules.core.models import AuditLog
 
@@ -50,7 +51,11 @@ async def registrar_na_trilha(
 async def _documento_em_uso(
     session: AsyncSession, cpf_cnpj: str, *, exceto: uuid.UUID | None = None
 ) -> bool:
-    consulta = select(Cliente.id).where(Cliente.cpf_cnpj == cpf_cnpj)
+    # Procura pelo índice cego, não pelo documento: o documento é cifrado, e cifra
+    # autenticada dá texto diferente a cada gravação — comparar por ele nunca acharia nada.
+    # O tipo ``IndiceCego`` calcula o HMAC do valor recebido, então a comparação é escrita
+    # com o documento em texto, como antes.
+    consulta = select(Cliente.id).where(Cliente.cpf_cnpj_indice == cpf_cnpj)
     if exceto is not None:
         consulta = consulta.where(Cliente.id != exceto)
     return await session.scalar(consulta) is not None
@@ -202,8 +207,8 @@ async def procurar(
 ) -> list[Cliente]:
     """Acha por nome, apelido ou documento.
 
-    O documento é comparado só por dígitos porque o vendedor digita com ponto e traço, e
-    o banco guarda sem.
+    O documento é comparado só por dígitos porque o vendedor digita com ponto e traço, e o
+    banco guarda sem. **E só casa inteiro** — ver o comentário abaixo, no critério.
     """
     consulta = select(Cliente).order_by(Cliente.nome).limit(limite)
     if not incluir_inativos:
@@ -216,8 +221,16 @@ async def procurar(
             Cliente.nome.ilike(f"%{termo}%"),
             Cliente.apelido.ilike(f"%{termo}%"),
         ]
-        if digitos:
-            criterios.append(Cliente.cpf_cnpj.like(f"{digitos}%"))
+        # **Documento só casa inteiro, e isto é consequência da cifra.** Até 23/12/2026 a
+        # busca era por prefixo (``like("12345%")``), e com o documento cifrado isso deixou
+        # de ser possível: o índice cego é um HMAC, e HMAC de pedaço não tem relação nenhuma
+        # com HMAC do todo. Ver ``docs/adr/0031-documento-de-pessoa-criptografado.md``.
+        #
+        # O caso que funciona é o que acontece no balcão: o vendedor lê o documento do
+        # cartão e digita inteiro, com ponto e traço ou sem. Digitar metade passou a achar
+        # só por nome e apelido.
+        if len(digitos) in (CPF_LENGTH, CNPJ_LENGTH):
+            criterios.append(Cliente.cpf_cnpj_indice == digitos)
         consulta = consulta.where(or_(*criterios))
 
     return list((await session.execute(consulta)).scalars().all())

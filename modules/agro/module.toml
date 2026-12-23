@@ -24,6 +24,11 @@ branch_label = "agro"
 provides = [
   "agro.client.read",
   "agro.client.write",
+  # Ver o documento inteiro, e nao mascarado. Separadas de `read` de proposito: quem
+  # consulta o planejamento precisa saber de quem e a lavoura, nao precisa do CPF na tela.
+  # Ver docs/adr/0031-documento-de-pessoa-criptografado.md, decisao 5.
+  "agro.client.documento",
+  "agro.pilot.documento",
   "agro.property.read",
   "agro.property.write",
   "agro.aircraft.read",
@@ -75,6 +80,11 @@ grants = [
   "agro.prescription.write",
   "agro.client.read",
   "agro.client.write",
+  # Ele assina o receituario, e o documento sai com o CPF do contratante impresso: sem
+  # esta permissao, quem emite o papel que a lei exige veria o proprio documento
+  # mascarado.
+  "agro.client.documento",
+  "agro.pilot.documento",
   "agro.property.read",
   "agro.property.write",
   "agro.aircraft.read",

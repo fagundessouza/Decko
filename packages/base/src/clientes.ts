@@ -10,6 +10,12 @@ export interface Cliente {
   /** Qual empresa **da plataforma** este contato é, quando ele é uma. Nulo é o caso
    *  normal: quem compra no balcão não é empresa nenhuma. Ver ADR 0021, decisão 4. */
   tenant_assinante_id: string | null;
+  /** Diz que o documento acima veio **escondido**, porque quem está vendo não tem a
+   *  permissão `clientes.cliente.documento`. Quando é `true`, `cpf_cnpj` é a máscara
+   *  (`***.982.247-**`) e **não** pode ser mandado de volta num salvamento: gravaria a
+   *  máscara por cima do documento verdadeiro. Ver
+   *  `docs/adr/0031-documento-de-pessoa-criptografado.md`, decisão 5. */
+  cpf_cnpj_mascarado?: boolean;
   /** Só os dígitos. A máscara é posta na leitura. */
   cpf_cnpj: string | null;
   inscricao_estadual: string | null;

@@ -6,11 +6,13 @@ from decimal import Decimal
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from decko.db import get_session
+from decko.documents import mask_cpf_cnpj
 from decko_modules.agro import consolidation, croqui, pdf, service, smartfarm
 from decko_modules.agro.models import (
     Aircraft,
@@ -104,6 +106,38 @@ def _trilha(
     )
 
 
+# A lista sai do mesmo tipo que entrou: `ClientOut` ou `PilotOut`, nunca uma mistura. A
+# sintaxe nova de genérico do Python 3.12 dispensa o `TypeVar` declarado à parte.
+def _mascarar[ComDocumento: BaseModel](
+    session: AsyncSession,
+    principal: Principal,
+    permissao: str,
+    acao: str,
+    entidade: str,
+    saida: list[ComDocumento],
+    campo: str,
+) -> list[ComDocumento]:
+    """Esconde o documento de quem não tem a permissão específica para vê-lo.
+
+    Decisão e motivo: ``docs/adr/0031-documento-de-pessoa-criptografado.md``, decisão 5.
+
+    **CNPJ sai inteiro mesmo mascarando**: é registro de empresa, público na Receita e
+    impresso em toda nota. Quem decide pelo comprimento é a ``mask_cpf_cnpj``.
+
+    Quando o documento inteiro sai, **uma** linha entra na trilha, com quantos saíram — e não
+    uma por registro, que afogaria a trilha numa lista. É a exceção declarada à ADR 0029, que
+    tirou leitura da trilha: quando o vazamento é de dado pessoal, a leitura é o fato.
+    """
+    if principal.can(permissao):
+        quantos = sum(1 for item in saida if getattr(item, campo, None))
+        if quantos:
+            _trilha(session, principal, acao, entidade, dados={"documentos": quantos})
+        return saida
+    for item in saida:
+        setattr(item, campo, mask_cpf_cnpj(getattr(item, campo, None)))
+    return saida
+
+
 router = APIRouter()
 
 SessionDep = Annotated[AsyncSession, Depends(get_session)]
@@ -124,12 +158,21 @@ WeatherProviderDep = Annotated[WeatherProvider, Depends(get_weather_provider)]
 @router.get("/clients", response_model=list[ClientOut])
 async def list_clients(
     session: SessionDep,
-    _: Annotated[object, Depends(require("agro.client.read"))],
-) -> list[Client]:
+    principal: Annotated[Principal, Depends(require("agro.client.read"))],
+) -> list[ClientOut]:
     # Sem filtro por empresa na consulta: quem filtra é a política de RLS, a partir do
     # tenant que a dependência de autenticação amarrou nesta sessão.
     result = await session.execute(select(Client).order_by(Client.nome))
-    return list(result.scalars().all())
+    saida = [ClientOut.model_validate(cliente) for cliente in result.scalars().all()]
+    return _mascarar(
+        session,
+        principal,
+        "agro.client.documento",
+        "agro.client.documento.read",
+        "agro_client",
+        saida,
+        "cpf_cnpj",
+    )
 
 
 @router.post("/clients", response_model=ClientOut, status_code=status.HTTP_201_CREATED)
@@ -334,15 +377,24 @@ async def list_weather(
 @router.get("/pilots", response_model=list[PilotOut])
 async def list_pilots(
     session: SessionDep,
-    _: Annotated[object, Depends(require("agro.pilot.read"))],
-) -> list[Pilot]:
+    principal: Annotated[Principal, Depends(require("agro.pilot.read"))],
+) -> list[PilotOut]:
     """Os pilotos da empresa.
 
     Pedido do Nathan: antes o nome do piloto só existia como texto dentro da assinatura,
     redigitado a cada documento.
     """
     result = await session.execute(select(Pilot).order_by(Pilot.nome))
-    return list(result.scalars().all())
+    saida = [PilotOut.model_validate(piloto) for piloto in result.scalars().all()]
+    return _mascarar(
+        session,
+        principal,
+        "agro.pilot.documento",
+        "agro.pilot.documento.read",
+        "agro_pilot",
+        saida,
+        "cpf",
+    )
 
 
 @router.post("/pilots", response_model=PilotOut, status_code=status.HTTP_201_CREATED)

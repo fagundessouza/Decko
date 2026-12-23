@@ -141,3 +141,31 @@ def format_cpf_cnpj(document: str) -> str:
         return f"{document[:2]}.{document[2:5]}.{document[5:8]}/{document[8:12]}-{document[12:]}"
     # Documento fora do padrão sai como está: inventar uma máscara esconderia o problema.
     return document
+
+
+def mask_cpf_cnpj(document: str | None) -> str | None:
+    """Esconde o CPF de quem não tem permissão para ver o documento inteiro.
+
+    Decisão e motivo: ``docs/adr/0031-documento-de-pessoa-criptografado.md``, decisão 5.
+
+    **Mascara CPF, e devolve CNPJ inteiro.** A diferença não é descuido: CNPJ é registro de
+    empresa, público na Receita Federal e impresso em toda nota fiscal — esconder não protege
+    ninguém e atrapalha quem confere nota. CPF é dado pessoal.
+
+    O tipo vem do comprimento, e não de um campo ``tipo`` da tabela: o comprimento é o próprio
+    documento, e um campo de tipo preenchido errado faria um CPF sair inteiro.
+
+    A máscara some com os três primeiros dígitos e com os dois verificadores, mantendo o
+    miolo: ``***.456.789-**``. Mostrar o começo seria pior — os três primeiros, somados à
+    cidade, estreitam demais o palpite.
+    """
+    if not document:
+        return document
+    limpo = strip_mask(document)
+    if len(limpo) == CPF_LENGTH:
+        return f"***.{limpo[3:6]}.{limpo[6:9]}-**"
+    if len(limpo) == CNPJ_LENGTH:
+        return format_cpf_cnpj(limpo)
+    # Documento fora do padrão é escondido inteiro: não dá para saber o que é, e deixar
+    # passar o que não se entendeu é a falha errada de se ter aqui.
+    return "***"

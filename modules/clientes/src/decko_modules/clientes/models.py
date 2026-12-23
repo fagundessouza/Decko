@@ -13,8 +13,9 @@ from enum import StrEnum
 
 from sqlalchemy import Boolean, Enum, ForeignKey, Index, String, Text, UniqueConstraint
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, validates
 
+from decko.crypto import DocumentoCifrado, IndiceCego
 from decko.db import Base, TenantMixin, TimestampMixin, primary_key
 
 
@@ -38,7 +39,10 @@ class Cliente(TenantMixin, TimestampMixin, Base):
     __table_args__ = (
         # Documento é único quando existe. Cliente de balcão sem documento é comum e
         # permitido: exigir CPF para vender um pão travaria a loja.
-        UniqueConstraint("tenant_id", "cpf_cnpj", name="uq_clientes_cliente_cpf_cnpj"),
+        # A unicidade mora no índice cego, não no documento: o documento agora é cifrado, e
+        # cifra autenticada produz texto diferente a cada gravação — unicidade sobre ela
+        # aceitaria o mesmo CPF duas vezes sem reclamar.
+        UniqueConstraint("tenant_id", "cpf_cnpj_indice", name="uq_clientes_cliente_cpf_cnpj"),
         Index("ix_clientes_cliente_tenant_id_nome", "tenant_id", "nome"),
         Index("ix_clientes_cliente_tenant_id_ativo", "tenant_id", "ativo"),
         # Uma empresa da plataforma é apontada por no máximo um contato. Duas assinaturas
@@ -73,7 +77,30 @@ class Cliente(TenantMixin, TimestampMixin, Base):
     )
 
     # Só os dígitos, conferidos pelo dígito verificador.
-    cpf_cnpj: Mapped[str | None] = mapped_column(String(14), nullable=True)
+    #
+    # **Guardado cifrado** desde 23/12/2026 — ver
+    # ``docs/adr/0031-documento-de-pessoa-criptografado.md``. O tipo cuida disso sozinho: o
+    # código deste módulo continua lendo e escrevendo o documento em texto, e nunca vê o
+    # texto cifrado. A coluna é ``Text`` porque cifra autenticada leva nonce e selo, e não
+    # cabe em 14 caracteres.
+    cpf_cnpj: Mapped[str | None] = mapped_column(DocumentoCifrado, nullable=True)
+    # O HMAC pelo qual se procura o documento sem poder lê-lo. Recebe o documento e guarda o
+    # resumo: a unicidade e a busca por igualdade moraram em ``cpf_cnpj`` até a cifra entrar,
+    # e cifra autenticada dá texto diferente a cada gravação — o que quebraria as duas.
+    cpf_cnpj_indice: Mapped[str | None] = mapped_column(IndiceCego, nullable=True)
+
+    @validates("cpf_cnpj")
+    def _espelhar_indice(self, _campo: str, valor: str | None) -> str | None:
+        """Mantém o índice cego em dia sozinho, a cada escrita no documento.
+
+        **Está aqui, e não em cada ponto de escrita, de propósito.** Índice que depende de
+        alguém lembrar de preencher é índice que um dia fica vazio — e índice vazio passa
+        silenciosamente pela unicidade, deixando entrar o mesmo CPF duas vezes. O tipo
+        ``IndiceCego`` recebe o documento e guarda o HMAC, então basta repassar o valor.
+        """
+        self.cpf_cnpj_indice = valor
+        return valor
+
     # Inscrição estadual, para empresa. "ISENTO" é resposta válida e por isso é texto.
     inscricao_estadual: Mapped[str | None] = mapped_column(String(40), nullable=True)
 
