@@ -82,6 +82,16 @@ Objetivo: uma pessoa consegue entrar no sistema, e a empresa dela está isolada 
       transação própria, porque a requisição recusada desfaz a dela. Tentativa contra
       empresa inexistente continua sem registro: `audit_log.tenant_id` é obrigatório e
       não há empresa a que prender a linha
+- [x] **A trilha sai do núcleo e chega ao domínio regulado** (23/12/2026). Uma auditoria
+      do projeto mostrou que a trilha tinha 8 pontos de escrita, **todos em `core`**, e zero
+      nos outros nove módulos: ninguém registrava quem mexeu num receituário, que é
+      documento exigido por lei e assinado por agrônomo com CREA. Agora o agro registra os
+      sete pontos da espinha regulada — criar e alterar planejamento, criar receituário,
+      amarrá-lo ao planejamento, tirar produto, colher o aceite e confirmar o voo. A
+      `docs/adr/0029-trilha-de-auditoria-fora-do-nucleo.md` fixa o desenho e vira molde para
+      os próximos módulos: leitura não entra, escrita indistinta também não (isso é
+      histórico de alteração, outra coisa), a chamada mora no router porque é onde o ator
+      existe, e `data` nunca leva cópia do registro
 - [x] Tela de consulta da trilha: `GET /core/audit` com filtro por grupo, página e total,
       e a tela que traduz a ação para o português. A permissão `core.audit.read` existia no
       manifesto desde o começo sem consumidor nenhum — escrever a trilha sem poder

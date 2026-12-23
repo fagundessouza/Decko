@@ -68,7 +68,41 @@ from decko_modules.agro.schemas import (
     WeatherReadingOut,
 )
 from decko_modules.agro.weather import OpenMeteoProvider, WeatherProvider, WeatherUnavailableError
-from decko_modules.core.deps import CurrentPrincipal, require
+from decko_modules.core import audit
+from decko_modules.core.deps import CurrentPrincipal, Principal, require
+
+
+def _trilha(
+    session: AsyncSession,
+    principal: Principal,
+    acao: str,
+    entidade: str,
+    entidade_id: uuid.UUID | str | None = None,
+    dados: dict[str, object] | None = None,
+) -> None:
+    """Registra na trilha o que mexeu num documento que a lei pede.
+
+    Existe para não repetir ``tenant_id`` e ``user_id`` em cada ponto de chamada: eles
+    vêm do mesmo lugar sempre, e repetir à mão é como um deles acaba trocado.
+
+    A linha entra na **mesma transação** do efeito, de propósito. Se a operação for
+    desfeita, o registro dela também é — trilha que afirma um fato que não aconteceu é
+    pior que silêncio. Ver ``docs/adr/0029-trilha-de-auditoria-fora-do-nucleo.md``.
+
+    ``dados`` nunca leva cópia do registro: só o que identifica a mudança. O nome do
+    produtor, o documento e o conteúdo do receituário já estão guardados em outro lugar,
+    com a proteção deles.
+    """
+    audit.registrar(
+        session,
+        tenant_id=principal.tenant_id,
+        user_id=principal.user_id,
+        action=acao,
+        entity=entidade,
+        entity_id=str(entidade_id) if entidade_id is not None else None,
+        data=dados,
+    )
+
 
 router = APIRouter()
 
@@ -192,6 +226,14 @@ async def create_plan(
             status_code=status.HTTP_409_CONFLICT,
             detail="Contratante, propriedade, aeronave ou receituário não encontrados.",
         ) from exc
+    _trilha(
+        session,
+        principal,
+        "agro.plan.create",
+        "plan",
+        plan.id,
+        {"numero": plan.numero},
+    )
     return plan
 
 
@@ -404,6 +446,16 @@ async def create_prescription(
             status_code=status.HTTP_409_CONFLICT,
             detail="Já existe um receituário com este número.",
         ) from exc
+    # O receituário é o documento que a fiscalização pede. Só o número vai na trilha:
+    # o conteúdo já está guardado, e a trilha registra o que aconteceu, não uma cópia.
+    _trilha(
+        session,
+        principal,
+        "agro.prescription.create",
+        "prescription",
+        prescription.id,
+        {"numero": prescription.numero},
+    )
     return prescription
 
 
@@ -477,7 +529,7 @@ async def sign_plan(
     """
     plan = await _plan_or_404(session, plan_id)
     try:
-        return await service.assinar(
+        assinatura = await service.assinar(
             session,
             plan=plan,
             papel=payload.papel,
@@ -488,6 +540,17 @@ async def sign_plan(
             ip=request.client.host if request.client else None,
             user_agent=request.headers.get("user-agent"),
         )
+        # O aceite é o que torna o documento oponível a quem recebeu o serviço. Quem
+        # colheu a assinatura fica na trilha; quem assinou já está no próprio registro.
+        _trilha(
+            session,
+            principal,
+            "agro.plan.sign",
+            "plan",
+            plan.id,
+            {"papel": str(payload.papel)},
+        )
+        return assinatura
     except service.AssinaturaError as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)
@@ -543,6 +606,7 @@ async def remove_plan_product(
     plan_id: uuid.UUID,
     item_id: uuid.UUID,
     session: SessionDep,
+    principal: CurrentPrincipal,
     _: Annotated[object, Depends(require("agro.plan.write"))],
 ) -> None:
     item = await session.get(PlanProduct, item_id)
@@ -552,8 +616,20 @@ async def remove_plan_product(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Linha de produto não encontrada."
         )
+    # Tirar produto de um planejamento muda o que o documento diz ter sido aplicado.
+    # O identificador do produto fica registrado porque, depois do apagamento, a linha
+    # não existe mais para ser consultada.
+    produto_id = item.product_id
     await session.delete(item)
     await session.flush()
+    _trilha(
+        session,
+        principal,
+        "agro.plan.product.remove",
+        "plan",
+        plan_id,
+        {"product_id": str(produto_id), "item_id": str(item_id)},
+    )
 
 
 @router.put("/plans/{plan_id}/prescription", response_model=PlanOut)
@@ -561,6 +637,7 @@ async def set_plan_prescription(
     plan_id: uuid.UUID,
     payload: PlanPrescriptionIn,
     session: SessionDep,
+    principal: CurrentPrincipal,
     _: Annotated[object, Depends(require("agro.plan.write"))],
 ) -> OperationalPlan:
     """Amarra o receituário ao planejamento depois que ele foi criado.
@@ -576,6 +653,14 @@ async def set_plan_prescription(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)
         ) from exc
     await session.flush()
+    _trilha(
+        session,
+        principal,
+        "agro.plan.prescription",
+        "plan",
+        plan.id,
+        {"prescription_id": str(payload.prescription_id)},
+    )
     return plan
 
 
@@ -868,6 +953,23 @@ async def confirm_flight_log(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)
         ) from exc
 
+    # O voo confirmado vira o que o documento e o relatório do MAPA afirmam ter
+    # acontecido, e ainda baixa estoque de defensivo. São contagens na trilha, e não o
+    # conteúdo: o que se precisa saber depois é que alguém confirmou, quando e quanto.
+    _trilha(
+        session,
+        principal,
+        "agro.flight_log.confirm",
+        "plan",
+        None,
+        {
+            "voos_gravados": resultado.voos_gravados,
+            "voos_repetidos": resultado.voos_repetidos,
+            "planos_atualizados": resultado.planos_atualizados,
+            "baixas_de_estoque": resultado.baixas_de_estoque,
+        },
+    )
+
     return FlightLogConfirmOut(
         aplicacoes=resultado.aplicacoes,
         voos_gravados=resultado.voos_gravados,
@@ -927,6 +1029,7 @@ async def update_plan(
     plan_id: uuid.UUID,
     payload: PlanUpdateIn,
     session: SessionDep,
+    principal: CurrentPrincipal,
     _: Annotated[object, Depends(require("agro.plan.write"))],
 ) -> OperationalPlan:
     """Completa o planejamento, campo a campo.
@@ -943,12 +1046,14 @@ async def update_plan(
     """
     plan = await _plan_or_404(session, plan_id)
 
+    campos_tocados: list[str] = []
     for campo, valor in payload.model_dump(exclude_unset=True).items():
         # A identidade não se troca por formulário: trocá-la deixaria órfão o voo, a
         # leitura de clima e a assinatura que apontam para este planejamento.
         if campo == "id":
             continue
         setattr(plan, campo, valor)
+        campos_tocados.append(campo)
 
     try:
         await session.flush()
@@ -957,6 +1062,17 @@ async def update_plan(
             status_code=status.HTTP_409_CONFLICT,
             detail="Contratante, propriedade, aeronave ou receituário não encontrados.",
         ) from exc
+    # Quais campos foram tocados, e não o que passaram a valer: saber que o horímetro foi
+    # alterado é o que responde à fiscalização. Guardar valor antigo e novo seria
+    # histórico de alteração, que a ADR 0029 separa de propósito da trilha.
+    _trilha(
+        session,
+        principal,
+        "agro.plan.update",
+        "plan",
+        plan.id,
+        {"campos": sorted(campos_tocados)},
+    )
     return plan
 
 
