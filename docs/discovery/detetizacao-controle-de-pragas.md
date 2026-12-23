@@ -9,10 +9,16 @@ gente de verdade do lado, e desde o primeiro dia da operação.
 > situação de família é dado de pessoa física que não é parte do projeto — regra 2 do
 > `CLAUDE.md`.
 
-**Status: rascunho de partida.** Quase tudo aqui é **pergunta**, não requisito. O dono
-informou que trará os parâmetros em conversa posterior com a responsável técnica. O
-objetivo deste arquivo é que essa conversa seja boa — chegar com perguntas certas, e não
-com um formulário genérico.
+**Status: parcialmente confirmado em 23/12/2026.** Nasceu como rascunho de perguntas. Em
+23/12/2026 as três normas centrais foram lidas no texto oficial, e boa parte do que estava
+marcado **a confirmar** passou a ser **fato conferido** — inclusive a lista exata do documento
+entregue ao cliente. O que sobrou de pergunta está em
+`docs/design/pragas-e-reservatorios.md`, seção 8, com o órgão que responde cada uma.
+
+> **O desenho do módulo saiu deste discovery e está em
+> `docs/design/pragas-e-reservatorios.md`.** Lá estão as entidades, os estados da ordem de
+> serviço, as regras de bloqueio, os modelos de documento e o plano em fatias. Este arquivo
+> continua sendo o lugar do **requisito**; aquele é o lugar do **desenho**.
 
 > Regra 6 do `CLAUDE.md`: o domínio é regulado, e aqui ele é regulado **três vezes** —
 > vigilância sanitária, conselho profissional e meio ambiente. Toda norma citada abaixo
@@ -31,7 +37,7 @@ Dedetização é, estruturalmente, **a mesma coisa que a pulverização agrícol
 | Documento técnico que autoriza a aplicação | receituário agronômico | ordem/laudo técnico (**a confirmar**) |
 | Produto controlado, com registro de órgão federal | defensivo registrado no MAPA | saneante registrado na ANVISA |
 | Registro do que foi aplicado, onde e quanto | planejamento operacional | ficha do serviço |
-| Documento entregue a quem contratou | relatório de aplicação | certificado de execução (**a confirmar**) |
+| Documento entregue a quem contratou | relatório de aplicação | **comprovante de execução de serviço**, com 11 itens obrigatórios (RDC 622/2022, art. 19 — **conferido**) |
 | Classe toxicológica e precaução | `classe_toxicologica` no produto | idem |
 
 **Constatação:** o módulo `agro` já tem responsável técnico, produto controlado com classe
@@ -64,8 +70,13 @@ oficial publicado no Diário Oficial, não em resumo de terceiro.
 
 - Exige **profissional habilitado com registro no conselho** correspondente.
 - Para biólogo, a atuação em controle de vetores e pragas sinantrópicas está na
-  **Resolução CFBio nº 627/2022**, que atualizou a Resolução nº 384/2015. (**a
-  confirmar**, inclusive se a 384 foi expressamente revogada)
+  **Resolução CFBio nº 627/2022** (**conferida no texto oficial** em 23/12/2026; publicada no
+  DOU, Seção 1, de 16/09/2022). O **art. 6º revoga expressamente** a Resolução nº 384/2015, e o
+  art. 7º põe a norma em vigor na data da publicação.
+- **O mesmo artigo que habilita a bióloga ao controle de pragas a habilita à limpeza e
+  desinfecção de reservatório de água potável e de caixa de gordura** (art. 2º e art. 4º,
+  § 2º). Os dois serviços são o mesmo conselho e a mesma RT — o que muda o módulo, e está
+  tratado no desenho.
 - **Pergunta direta para a RT:** o conselho emite alguma comprovação específica de
   competência para a função, e ela tem validade? Se tiver, o sistema precisa avisar antes
   de vencer — RT vencido para a operação.
