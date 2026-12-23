@@ -107,10 +107,10 @@
               },
               {
                 "@type": "Question",
-                "name": "E se a internet cair no meio do movimento?",
+                "name": "Preciso cadastrar os produtos um a um?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "A venda continua. O caixa fecha a venda no próprio aparelho e acerta tudo sozinho quando a conexão volta, com o estoque já atualizado e sem ninguém redigitar nada."
+                  "text": "Não, quando a mercadoria vem com nota. O XML da NF-e do fornecedor é lido e os produtos entram com ela: o que já está no seu cadastro é reconhecido pelo código de barras, e o que é novo aparece numa lista para você conferir antes de confirmar. O cadastro à mão continua existindo para o que não vem por nota."
                 }
               },
               {
@@ -177,9 +177,10 @@
       <section class="prova" aria-label="O que você ganha">
         <div class="faixa prova__faixa">
           <div class="prova__item">
-            <p class="prova__numero">Vende sempre</p>
+            <p class="prova__numero">Sem digitar</p>
             <p class="prova__texto">
-              Internet caiu, o caixa continua. Sem anotar em papel e redigitar depois
+              A nota do fornecedor entra por XML e os produtos vêm com ela, reconhecidos
+              pelo código de barras
             </p>
           </div>
           <div class="prova__item">
@@ -231,10 +232,10 @@
             </article>
 
             <article class="cartao">
-              <h3>Fila parada quando a internet cai</h3>
+              <h3>A tarde que some digitando produto</h3>
               <p>
-                O cliente vai embora e a venda some. Aqui o caixa fecha a venda do mesmo
-                jeito e acerta tudo sozinho quando a conexão volta.
+                Chegou mercadoria e alguém cadastra item por item. Aqui o XML da nota
+                entra e os produtos vêm junto, já casados com o que existe.
               </p>
               <button class="cartao__link" type="button" data-abre="m-caixa">
                 Como funciona
@@ -282,9 +283,9 @@
                   <td>Contratou, começou — já configurado para o seu ramo</td>
                 </tr>
                 <tr>
-                  <td>A internet cair</td>
-                  <td>Caixa travado, venda no papel e redigitação depois</td>
-                  <td>A venda fecha e acerta sozinha quando a conexão volta</td>
+                  <td>Receber mercadoria</td>
+                  <td>Digitar a nota item por item, e o estoque atrasa dias</td>
+                  <td>O XML da nota entra e os produtos vêm com ela</td>
                 </tr>
                 <tr>
                   <td>Crescer a equipe</td>
@@ -396,10 +397,11 @@
             </p>
           </details>
           <details>
-            <summary>E se a internet cair no meio do movimento?</summary>
+            <summary>Preciso cadastrar os produtos um a um?</summary>
             <p>
-              A venda continua e acerta sozinha quando a conexão volta, com o estoque já
-              atualizado — sem ninguém redigitar nada.
+              Não, quando a mercadoria vem com nota: o XML da NF-e é lido e os produtos
+              entram com ela. O que já existe é reconhecido pelo código de barras, e o que
+              é novo você confere antes de confirmar.
             </p>
           </details>
           <details>
@@ -536,7 +538,7 @@
         <ul class="lista">
           <li>Leitor de código, teclas de função e pagamento dividido.</li>
           <li>Sangria, devolução e fechamento conferido no fim do turno.</li>
-          <li>Internet caiu: a venda continua e acerta sozinha depois.</li>
+          <li>Abertura e fechamento por operador, com sangria e suprimento.</li>
           <li>Cada venda no nome de quem vendeu, com liberação de supervisor quando a loja exige.</li>
         </ul>
         <button class="botao" type="button" data-fecha>Entendi</button>
@@ -629,7 +631,7 @@
         <button class="modal__fechar" type="button" data-fecha aria-label="Fechar">×</button>
         <h3>Serviço em campo</h3>
         <ul class="lista">
-          <li>Registro feito no local, mesmo sem sinal, e enviado sozinho depois.</li>
+          <li>Registro feito no local do atendimento, e não de cabeça no fim do dia.</li>
           <li>Documentação do serviço saindo pronta, sem redigitar à noite.</li>
           <li>Controle de equipamento e de horas por serviço.</li>
         </ul>

@@ -22,7 +22,7 @@
     />
     <meta
       property="og:description"
-      content="Unidade, caixa e fardo no mesmo produto. Cadastro de produto automatizado, lote e validade, e o caixa funcionando com a internet caída."
+      content="Unidade, caixa e fardo no mesmo produto. Entrada de carga pelo XML da nota, lote e validade, e conferência de estoque com mínimo por produto."
     />
     <meta property="og:url" content="https://web.decko.app.br/sistema-para-distribuidora" />
     <meta property="og:image" content="https://web.decko.app.br/og.png" />
@@ -93,7 +93,7 @@
                 "name": "O sistema aguenta um catálogo com dezenas de milhares de itens?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "A busca no balcão é feita no servidor, por código, código de barras ou nome. Para funcionar sem internet, o aparelho guarda um recorte — os produtos vendidos nos últimos noventa dias — porque catálogo inteiro não cabe num celular simples, e item que nunca vendeu também não vai ser vendido offline."
+                  "text": "A busca no balcão é feita no servidor, por código, código de barras ou nome, e aguenta catálogo grande sem carregar tudo na tela. A entrada de carga vem pelo XML da nota, então catálogo grande não vira digitação grande."
                 }
               }
             ]
@@ -222,13 +222,12 @@
                 com o campo do código mantendo o foco, para o leitor bipar sem parar.
               </li>
               <li>
-                <strong>Sem internet, o aparelho guarda um recorte.</strong> Os produtos
-                vendidos nos últimos noventa dias. Catálogo inteiro não cabe num celular
-                simples, e item que nunca vendeu também não vai ser vendido offline.
+                <strong>Lote e validade andam com a mercadoria.</strong> O que vence
+                primeiro aparece primeiro, e a validade não depende de alguém lembrar.
               </li>
               <li>
-                <strong>A venda não para.</strong> Com a rede caída, ela é composta e
-                fechada no próprio aparelho e sobe sozinha depois — inteira, uma vez só.
+                <strong>Estoque mínimo por produto.</strong> A lista do que está acabando
+                sai pronta, em vez de ser descoberta na hora em que faltou.
               </li>
             </ul>
           </div>
@@ -297,9 +296,9 @@
           <details>
             <summary>Aguenta dezenas de milhares de itens?</summary>
             <p>
-              A busca é feita no servidor. O que fica no aparelho, para o caso de a internet
-              cair, é o recorte dos vendidos nos últimos noventa dias — que é o que o balcão
-              alcança num dia sem rede.
+              Sim. A busca é feita no servidor, por código, código de barras ou nome, e
+              não carrega o catálogo inteiro na tela. E a entrada de carga vem pelo XML da
+              nota, então catálogo grande não vira digitação grande.
             </p>
           </details>
           <details>

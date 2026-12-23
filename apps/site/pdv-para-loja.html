@@ -4,10 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>PDV que funciona sem internet, com estoque e caixa | Decko</title>
+    <title>PDV com estoque, caixa e entrada de mercadoria por nota | Decko</title>
     <meta
       name="description"
-      content="Sistema de ponto de venda para loja de balcão: vende com a internet caída, controla estoque com cadastro de produto automatizado, fecha o caixa com conferência cega e roda em PC antigo."
+      content="Sistema de ponto de venda para loja de balcão: a nota do fornecedor vira produto e estoque, o caixa abre e fecha por operador com sangria e suprimento, e a devolução volta pelo número do cupom."
     />
     <link rel="canonical" href="https://web.decko.app.br/pdv-para-loja" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
@@ -16,10 +16,10 @@
     <meta property="og:type" content="article" />
     <meta property="og:locale" content="pt_BR" />
     <meta property="og:site_name" content="Decko" />
-    <meta property="og:title" content="PDV que funciona sem internet, com estoque e caixa" />
+    <meta property="og:title" content="PDV com estoque, caixa e entrada de mercadoria por nota" />
     <meta
       property="og:description"
-      content="A venda acontece no aparelho mesmo com a internet caída, e sobe sozinha quando ela volta. Estoque, caixa e devolução no mesmo sistema."
+      content="O XML da nota do fornecedor vira produto e estoque, sem digitar item por item. Caixa por operador, devolução e conferência no mesmo sistema."
     />
     <meta property="og:url" content="https://web.decko.app.br/pdv-para-loja" />
     <meta property="og:image" content="https://web.decko.app.br/og.png" />
@@ -71,10 +71,10 @@
             "mainEntity": [
               {
                 "@type": "Question",
-                "name": "O PDV funciona com a internet caída?",
+                "name": "Preciso cadastrar os produtos um a um?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Sim. A venda é composta e fechada no próprio computador ou celular, usando o catálogo guardado no aparelho, e sobe inteira quando a conexão volta. Se a queda acontecer no meio do atendimento, a mesma venda continua — não começa outra."
+                  "text": "Não, quando a mercadoria vem com nota. O XML da NF-e do fornecedor é lido e os produtos entram com ela: o que já está no seu cadastro é reconhecido pelo código de barras, e o que é novo aparece numa lista para você conferir antes de confirmar. O cadastro à mão continua existindo para o que não vem por nota."
                 }
               },
               {
@@ -139,22 +139,22 @@
         <div class="faixa heroi__faixa">
           <p class="selo">Para loja de balcão, distribuidora e lanchonete</p>
           <h1>
-            Sábado, 11h, a internet cai. O que a sua loja faz nos
-            <span class="destaque">próximos 40 minutos</span>?
+            Chegou mercadoria. Alguém vai passar a tarde
+            <span class="destaque">digitando produto</span>?
           </h1>
           <p class="heroi__texto">
-            Na maioria dos sistemas, a resposta é: anota no papel e redigita depois — com o
-            estoque errado no fim do dia. Aqui o caixa compõe e fecha a venda no próprio
-            aparelho, com o catálogo guardado nele, e sobe tudo sozinho quando a conexão
-            volta. Inteira, uma vez só, com o número do cupom nascendo no servidor.
+            Na maioria dos sistemas, nota nova é cadastro à mão, item por item — e é por
+            isso que o estoque nunca fica em dia. Aqui o XML da nota do fornecedor entra e
+            os produtos vêm com ela: o que já existe é reconhecido pelo código de barras, o
+            que é novo você confere antes de confirmar, e a entrada baixa no estoque.
           </p>
           <div class="heroi__acoes">
             <a class="botao" href="#contato">Falar com um consultor</a>
             <a class="botao botao--vazado" href="#balcao">Ver o balcão por dentro</a>
           </div>
           <p class="heroi__nota">
-            Leitor de código, teclas de função, pagamento dividido, devolução e fechamento
-            de caixa — e tudo isso continua de pé sem sinal
+            Leitor de código, teclas de função, pagamento dividido, liberação de
+            supervisor, troca de operador por PIN, devolução e fechamento de caixa
           </p>
         </div>
       </section>
@@ -246,43 +246,6 @@
         </div>
       </section>
 
-      <section id="offline" class="secao secao--escura">
-        <div class="faixa duas-colunas">
-          <div>
-            <h2>O que acontece quando a rede cai</h2>
-            <ul class="lista">
-              <li>
-                <strong>A venda continua a mesma.</strong> Se a queda for no meio do
-                atendimento, o que já foi bipado permanece e a venda termina no aparelho —
-                não começa outra.
-              </li>
-              <li>
-                <strong>A conta é feita em centavos inteiros.</strong> Sem rede não há a
-                quem perguntar o total, e um centavo de diferença só apareceria no
-                fechamento, horas depois.
-              </li>
-              <li>
-                <strong>Reenviar não duplica.</strong> Cada venda nasce com identidade
-                própria: oscilação de sinal não vira duas vendas do mesmo cliente.
-              </li>
-              <li>
-                <strong>Recarregar não derruba ninguém.</strong> A sessão fica guardada no
-                aparelho e reabre o sistema por até 30 dias sem sincronizar.
-              </li>
-            </ul>
-          </div>
-          <div class="quadro">
-            <p class="quadro__titulo">E o estoque, quando tudo volta?</p>
-            <p>
-              Se dois caixas venderam o mesmo último item, o saldo fica negativo e
-              <strong>isso aparece</strong>, com endereço: qual venda, qual produto, quanto
-              faltou. Recusar a venda que já aconteceu seria apagar mercadoria que saiu
-              pela porta.
-            </p>
-          </div>
-        </div>
-      </section>
-
       <section id="estoque" class="secao">
         <div class="faixa duas-colunas">
           <div>
@@ -314,10 +277,13 @@
               Abre no navegador, em PC antigo de caixa, tablet ou celular simples. Não exige
               instalação em cada máquina, e peso de página é tratado como defeito.
             </p>
-            <p class="quadro__titulo">Ainda não emite cupom fiscal</p>
+            <p class="quadro__titulo">O que ainda não existe</p>
             <p>
-              A venda registra a saída do estoque e imprime recibo. A emissão fiscal entra
-              com o módulo fiscal, em desenvolvimento — melhor você saber agora.
+              <strong>Cupom fiscal</strong> ainda não sai: a venda registra a saída do
+              estoque e imprime recibo, e a emissão entra com o módulo fiscal, em
+              desenvolvimento. <strong>Operar com a internet caída</strong> está em
+              construção e ainda não foi validado em loja — não conte com isso hoje.
+              Melhor você saber agora.
             </p>
           </div>
         </div>
@@ -328,14 +294,6 @@
           <h2>Perguntas de quem está no balcão</h2>
 
           <details>
-            <summary>Funciona mesmo com a internet caída?</summary>
-            <p>
-              Sim. A venda é composta e fechada no próprio aparelho, com o catálogo
-              guardado nele, e sobe inteira quando a conexão volta. O número do cupom nasce
-              no servidor, então dois caixas offline nunca emitem o mesmo número.
-            </p>
-          </details>
-          <details>
             <summary>O Decko emite cupom fiscal?</summary>
             <p>
               Ainda não. A venda registra a saída do estoque e imprime um recibo; a emissão
@@ -345,8 +303,8 @@
           <details>
             <summary>Preciso trocar o computador do caixa?</summary>
             <p>
-              Não. O alvo inclui PC antigo e celular simples — o sistema abre no navegador e
-              guarda no aparelho o que precisa para funcionar sem rede.
+              Não. O alvo inclui PC antigo e celular simples: o sistema abre no navegador,
+              sem instalar nada, e a leveza é tratada como requisito e não como detalhe.
             </p>
           </details>
           <details>

@@ -25,18 +25,15 @@
   registro de voo do drone pela planilha que o aplicativo do equipamento exporta, e o
   relatório mensal exigido pelo MAPA.
 
-## Como funciona sem internet
-
-- A venda é composta e fechada no próprio aparelho, com o catálogo guardado localmente.
-- A sessão fica guardada no aparelho e reabre o sistema por até 30 dias sem sincronizar.
-- Cada registro feito sem rede nasce com identidade própria, então reenviar não duplica.
-- Divergência — estoque negativo, por exemplo — é mostrada com endereço, e não escondida.
-
 ## O que o Decko ainda não faz
 
 - A emissão fiscal (NF-e e NFC-e) entra com o módulo fiscal, em desenvolvimento. O que
   existe hoje registra a saída do estoque e o recebimento.
 - Não é sistema contábil e não substitui o contador.
+- **Operar com a internet caída está em construção, e não foi validado em operação
+  real.** Há service worker, catálogo guardado no aparelho e identidade própria por
+  registro para reenvio não duplicar, e há teste automatizado disso — mas ninguém ainda
+  derrubou a rede numa loja de verdade e conferiu. Até que isso aconteça, não é promessa.
 - **Para distribuidora:** não tem romaneio, acerto de rota, pedido de vendedor externo nem
   tabela de preço por cliente. O que existe é a base — embalagem em árvore, entrada de
   mercadoria, lote e validade, balcão e financeiro.
