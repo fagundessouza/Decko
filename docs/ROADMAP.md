@@ -643,11 +643,21 @@ prestadora de serviço. Cliente, local, ordem de serviço, executor em campo, do
 técnico e aceite assinado já existem — com nome agrícola. Pulverização, encanamento e
 dedetização são a mesma planta.
 
-**Nada começa antes do ADR da seção 9 do primeiro discovery**, que decide se `agro` passa
-a depender de um núcleo `servicos` ou se a duplicação é aceita por ora. É mexer em módulo
-que já está em produção e tem usuário.
+**Desenho aprovado em 23/12/2026:** `docs/design/pragas-e-reservatorios.md`, com as três
+normas centrais lidas no texto oficial. **ADR escrito:**
+`docs/adr/0033-nucleo-de-ordem-de-servico.md` — o núcleo nasce servindo a vertical nova, e o
+**`agro` não migra agora**, porque está em produção com documento conferido; a migração é
+fatia da Fase 3 do desenho, com condição de quitação escrita.
 
-- [ ] **ADR: `servicos` como núcleo, e o que acontece com o `agro`**
+> **Portão que não é de software.** A operação real depende de o CRBio-04 confirmar por
+> escrito a habilitação da responsável técnica naquele campo (Resolução CFBio nº 724/2025,
+> art. 5º, § 1º — CRBio ativo não é TRT automático) e de a empresa ter instalação de uso
+> exclusivo aprovada, alvará, licença ambiental e Corpo de Bombeiros. MVP interno com dado
+> simulado pode nascer antes; cliente pagante, não.
+
+- [x] **ADR 0033: `servicos` como núcleo, e o que acontece com o `agro`** (23/12/2026)
+- [ ] Fatia 1.2: o núcleo — local, OS, estados, execução, evidência — com as cinco mutações
+      exigidas na seção 8 do desenho
 - [ ] Entrevista com os dois prestadores — seção 10 do discovery. A pergunta 1 (um CNPJ ou
       dois, entre ferragista e empresa de serviço) muda o modelo sozinha
 - [ ] Entrevista com a responsável técnica — seção 5 do discovery da dedetização, e
@@ -660,8 +670,17 @@ que já está em produção e tem usuário.
       assinatura — e compondo offline, como a venda de balcão (ADR 0022)
 - [ ] Posição nos marcos do serviço. **Rastreamento contínuo em tempo real não cabe em
       PWA** (seção 3.4), e tem peso de LGPD próprio por ser dado de trabalhador
-- [ ] Módulo `dedetizacao` como vertical: saneante com registro ANVISA, dilução, bloqueio
-      de produto vencido, certificado de execução
+- [ ] Vertical `pragas`: saneante com registro ANVISA, diluição, bloqueio de produto
+      vencido, **comprovante com os 11 itens do art. 19 da RDC 622/2022** e **cartaz de
+      prédio coletivo** (art. 36 da SES-GO 25)
+- [ ] Vertical `reservatorios`: a Resolução CFBio 627/2022 põe limpeza de reservatório no
+      mesmo artigo que o controle de pragas — mesma RT, mesmo conselho. Inclui a **PET da
+      NR-33** (espaço confinado, guardada cinco anos) e a **análise de água como entidade
+      separada** do certificado
+- [ ] Periodicidade por **catálogo de regra local**, nunca embutida: Goiânia exige
+      higienização a cada 6 meses (LC 368/2023, art. 14, IV, conferida no Diário Oficial),
+      e outro município pode não exigir nada
+- [ ] Caixa de gordura — **fora da Fase 1 de propósito**, por ter regime de resíduo próprio
 - [ ] Responsável técnico deixa de ser só CREA e passa a aceitar outros conselhos
 
 ## Fase 6 — Camada de inteligência
@@ -723,6 +742,26 @@ que já está em produção e tem usuário.
 - [ ] Observabilidade: Prometheus, Grafana, Jaeger
 
 ---
+
+## Transversal — dívida assumida no site e nos termos
+
+Os termos de uso publicados em 23/12/2026 comprometem três coisas que hoje **dependem de
+alguém lembrar**, e memória humana não é controle auditável. **Antes de escalar venda**, as
+três precisam de mecanismo:
+
+- [ ] **Exportação do dado de quem sai**, em formato aberto, prometida em até quinze dias.
+      Hoje não existe exportação; seria `pg_dump` feito à mão, o que não escala nem deixa
+      prova de que foi feito. Mínimo aceitável: um comando que gere o pacote por empresa e
+      **registre na trilha de auditoria** quem pediu, quando e o que saiu
+- [ ] **Aviso de mudança com trinta dias** e **aviso de manutenção programada**. Não há
+      provedor de e-mail no projeto — zero código de envio. Duas saídas, e a escolha é de
+      custo, não de arquitetura:
+      **(a)** provedor transacional, com registro de envio e de entrega por destinatário;
+      **(b)** aviso dentro do próprio sistema, com ciência registrada por usuário — mais
+      barato, e **auditável**, mas não alcança quem não entra no período
+- [ ] Enquanto nenhum dos dois existir, **o compromisso é manual e isso precisa estar dito a
+      quem vende** — prometer em contrato o que depende de lembrança é dívida que vence na
+      hora errada
 
 ## Transversal — qualidade da base
 

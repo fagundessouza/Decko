@@ -1,9 +1,16 @@
 # Discovery — Controle de vetores e pragas urbanas (dedetização)
 
 **Pedido:** 22/12/2026. Um módulo para empresa especializada em controle de pragas
-urbanas. **Usuária real: uma bióloga com CRBio**, abrindo a empresa neste momento — o que
-põe este módulo na mesma condição privilegiada da pulverização e da gestão da fazenda:
-gente de verdade do lado, e desde o primeiro dia da operação.
+urbanas. A usuária pretendida é uma **bióloga com CRBio**.
+
+> **Ressalva de 23/12/2026, depois de ler as normas.** A versão original deste arquivo dizia
+> que ela estava "abrindo a empresa neste momento". Isso é **intenção a revalidar**, não fato
+> dado, porque há **portões legais** antes da operação real, e nenhum deles depende de
+> software: o CRBio-04 precisa confirmar a habilitação dela naquele campo (Resolução CFBio nº
+> 724/2025, art. 5º, § 1º — **CRBio ativo não é TRT automático**), e a empresa precisa de
+> instalação de uso exclusivo aprovada pela Vigilância, alvará, licença ambiental e
+> certificado do Corpo de Bombeiros. O desenho trata disso na seção 2; as perguntas estão na
+> seção 9, separadas por órgão.
 
 > Este documento fala da **profissional** e não da pessoa. O repositório é público, e
 > situação de família é dado de pessoa física que não é parte do projeto — regra 2 do
@@ -137,10 +144,18 @@ está com o pulverizador na mão.
 
 ---
 
-## 5. Perguntas para a responsável técnica
+## 5. Perguntas — **separadas por quem responde**
 
-Em ordem de quanto a resposta muda o código. Esta é a lista para a conversa que o dono vai
-ter.
+> **A lista canônica, em ordem de impacto e com o órgão ao lado de cada pergunta, está em
+> `docs/design/pragas-e-reservatorios.md`, seção 9.** Lá elas estão divididas em quatro grupos:
+> **portões** (travam a operação real), **as que mudam o modelo de dados**, **operação** e
+> **contador**. Várias das perguntas abaixo já foram respondidas pela leitura das normas em
+> 23/12/2026 — o que sobrou está naquela seção.
+>
+> Esta lista fica aqui como registro de como a conversa começou, e porque algumas delas são
+> para a RT e não para órgão nenhum.
+
+Em ordem de quanto a resposta muda o código.
 
 **Sobre a norma**
 1. Qual norma a vigilância de Goiânia cobra na prática, e o que ela pede no licenciamento?
@@ -190,8 +205,14 @@ Três motivos, nesta ordem:
    um talão em uso. Aqui dá para fazer melhor: acompanhar a operação nascendo.
 2. **Reaproveita quase tudo.** Pela seção 1, o custo marginal é baixo — é vertical sobre
    núcleo pronto, que é exatamente a tese do `docs/NEGOCIO.md`, seção 6.
-3. **É mercado mal atendido.** Quem controla praga hoje vive de planilha e caderno, e tem
-   obrigação documental que planilha não cumpre.
+3. **É mercado mal atendido — com ressalva.** Quem controla praga hoje costuma viver de
+   planilha e caderno, e tem obrigação documental que planilha não cumpre. Mas **já existe
+   software barato e transparente para o setor**, e dizer "ninguém atende" seria propaganda,
+   não diagnóstico. A brecha real é mais estreita e mais defensável: **pragas e reservatório no
+   mesmo sistema** (o que a Resolução CFBio nº 627/2022 une e o mercado separa), **ligados a
+   água, licenças e RT com vencimento**, com **verificação por QR Code**, **calculadora de
+   preço** e **conformidade guiada para RT iniciante** — o sistema ensinando no fluxo por que
+   cada campo existe. É aí que o Decko tem o que outro não tem; não em "ser o primeiro".
 
 ---
 
