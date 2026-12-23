@@ -115,7 +115,12 @@ export function AppShell({
   );
 
   const identity = (
-    <button type="button" onClick={onHome} className="block w-full shrink-0 px-5 py-5 text-left">
+    <button
+      type="button"
+      onClick={onHome}
+      aria-label="Decko, voltar para a página inicial"
+      className="block w-full shrink-0 px-5 py-5 text-left transition-colors duration-150 ease-dk hover:bg-nav-text/10"
+    >
       <p className="text-xl font-bold tracking-tight text-nav-text">Decko</p>
       <p className="mt-0.5 truncate text-sm text-nav-text/60">{tenantName}</p>
     </button>
@@ -159,7 +164,12 @@ export function AppShell({
 
       {/* Barra do celular. */}
       <header className="flex items-center justify-between gap-3 bg-brand-deep px-4 py-3 lg:hidden">
-        <button type="button" onClick={onHome} className="min-w-0 text-left">
+        <button
+          type="button"
+          onClick={onHome}
+          aria-label="Decko, voltar para a página inicial"
+          className="-mx-2 min-w-0 rounded-dk px-2 py-1 text-left transition-colors duration-150 ease-dk hover:bg-nav-text/10"
+        >
           <p className="text-lg font-bold tracking-tight text-nav-text">Decko</p>
           <p className="truncate text-xs text-nav-text/60">{tenantName}</p>
         </button>

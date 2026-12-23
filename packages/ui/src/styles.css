@@ -107,6 +107,27 @@
 }
 
 @layer base {
+  /* O Tailwind 4 deixou de pôr a mãozinha em `button`, e passou a usar a seta — a mesma
+     do texto comum. Num sistema que é quase só botão, o efeito é o aplicativo inteiro
+     parecer travado: a pessoa passa o mouse na marca, na aba, no "Entrar", e nada diz
+     que aquilo clica. Devolvemos a mãozinha a tudo que é clicável, e a seta de bloqueio
+     ao que está desabilitado, que é informação que o cursor dava de graça antes. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  label[for],
+  summary,
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [role="button"][aria-disabled="true"],
+  input:disabled,
+  select:disabled,
+  textarea:disabled {
+    cursor: not-allowed;
+  }
+
   html {
     font-size: 100%;
     -webkit-text-size-adjust: 100%;
