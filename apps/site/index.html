@@ -4,10 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Decko — sistema de gestão para comércio, estoque e distribuição</title>
+    <title>Decko — sistema para quem presta serviço em campo: pulverização, manutenção e controle de pragas</title>
     <meta
       name="description"
-      content="Sistema de gestão para supermercado, ferragista, material de construção, distribuidora, restaurante e loja de balcão. Caixa rápido, estoque sempre certo e cadastro de produto automatizado. Fale com um consultor."
+      content="ERP para empresa que presta serviço fora do escritório: pulverização agrícola com documento do MAPA, manutenção e serviço em campo, e controle de pragas. O material gasto no local entra na conta da obra. Fale com um consultor."
     />
     <link rel="canonical" href="https://web.decko.app.br/" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
@@ -18,7 +18,7 @@
     <meta property="og:site_name" content="Decko" />
     <meta
       property="og:title"
-      content="Decko — sistema de gestão para comércio, estoque e distribuição"
+      content="Decko — sistema para quem presta serviço em campo"
     />
     <meta
       property="og:description"
@@ -63,12 +63,13 @@
             "publisher": { "@id": "https://web.decko.app.br/#organizacao" },
             "inLanguage": "pt-BR",
             "featureList": [
-              "Caixa que continua vendendo sem internet",
-              "Controle de estoque com saldo conferido a cada venda",
+              "Planejamento operacional de pulverização com relatório do MAPA",
+              "Clima com registro probatório: fonte, hora e coordenada",
+              "Importação do arquivo de voo do drone, com croqui",
+              "Centro de custo por obra, com material lançado contra o serviço",
+              "Controle de estoque com saldo conferido a cada movimento",
               "Cadastro de produto automatizado pela entrada de mercadoria",
-              "Clientes e contas a receber",
-              "Contas a pagar e fechamento de caixa",
-              "Documentação de serviço em campo"
+              "Clientes, contas a pagar e contas a receber"
             ],
             "offers": {
               "@type": "Offer",
@@ -89,6 +90,14 @@
             "@type": "FAQPage",
             "@id": "https://web.decko.app.br/#perguntas",
             "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "O módulo do meu ramo já está pronto?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Depende de qual. A pulverização agrícola está pronta e foi construída a partir do documento real de uma operação: planejamento operacional, clima com fonte, hora e coordenada, croqui do voo, receituário e o fechamento mensal no formato da Portaria MAPA 298/2021. A base de comércio — estoque, compras, caixa e financeiro — também está pronta e no ar. Serviço em campo e controle de pragas estão em construção, e cada página diz exatamente o que já existe e o que ainda não. Se o seu ramo é um desses dois, você entra ajudando a desenhar, e não comprando promessa."
+                }
+              },
               {
                 "@type": "Question",
                 "name": "Serve para o meu ramo?",
@@ -153,22 +162,24 @@
     <main id="conteudo">
       <section class="heroi">
         <div class="faixa heroi__faixa">
-          <p class="selo">Comércio · Estoque · Distribuição · Serviço em campo</p>
+          <p class="selo">Pulverização agrícola · Serviço em campo · Controle de pragas</p>
           <h1>
-            Pare de descobrir no fim do mês que o estoque
-            <span class="destaque">não bate</span>.
+            O serviço acontece na rua. A prova dele não pode ser
+            <span class="destaque">montada de memória</span>, à noite.
           </h1>
           <p class="heroi__texto">
-            Caixa rápido, estoque conferido a cada venda e produto cadastrado sozinho. Um
-            consultor entende a sua operação e mostra como fica na sua empresa.
+            Quem presta serviço fora do escritório vive o mesmo problema em três ramos
+            diferentes: o atendimento termina no cliente e o papel que o comprova — laudo,
+            relatório, certificado — é remontado horas depois, do jeito que der. O Decko
+            nasce do documento que você já usa, e não de um formulário genérico.
           </p>
           <div class="heroi__acoes">
             <a class="botao" href="#contato">Quero falar com um consultor</a>
-            <a class="botao botao--vazado" href="#resolve">O que ele resolve</a>
+            <a class="botao botao--vazado" href="#ramos">Ver os três ramos</a>
           </div>
           <p class="heroi__nota">
-            Começa a usar no mesmo dia · Assinatura mensal · Seus dados saem em planilha
-            quando você quiser
+            Assinatura mensal · Você liga só os módulos que usa · Seus dados saem em
+            planilha quando você quiser
           </p>
         </div>
       </section>
@@ -177,16 +188,17 @@
       <section class="prova" aria-label="O que você ganha">
         <div class="faixa prova__faixa">
           <div class="prova__item">
-            <p class="prova__numero">Sem digitar</p>
+            <p class="prova__numero">Feito com quem faz</p>
             <p class="prova__texto">
-              A nota do fornecedor entra por XML e os produtos vêm com ela, reconhecidos
-              pelo código de barras
+              Cada módulo nasce do documento real em uso — talão, ficha, laudo — e não de
+              suposição sobre o seu trabalho
             </p>
           </div>
           <div class="prova__item">
-            <p class="prova__numero">Estoque certo</p>
+            <p class="prova__numero">Material na conta</p>
             <p class="prova__texto">
-              Cada venda baixa na hora. O saldo da tela é o da prateleira
+              O que a equipe gasta no atendimento é lançado contra a obra, e não descoberto
+              na hora de faturar
             </p>
           </div>
           <div class="prova__item">
@@ -206,14 +218,15 @@
 
       <section id="resolve" class="secao">
         <div class="faixa">
-          <h2>As quatro dores que ele tira da sua semana</h2>
+          <h2>As quatro dores de quem trabalha fora do escritório</h2>
 
           <div class="cartoes">
             <article class="cartao">
-              <h3>Estoque que ninguém confia</h3>
+              <h3>O documento montado à noite</h3>
               <p>
-                Compra o que já tinha, falta o que vendia, e o inventário vira briga. Aqui o
-                saldo sai do que de fato entrou e saiu, com aviso do que está acabando.
+                O serviço terminou às cinco e o laudo é remontado às dez, de memória. Na
+                pulverização isso já é resolvido: o registro nasce no atendimento, com
+                clima, coordenada e hora.
               </p>
               <button class="cartao__link" type="button" data-abre="m-estoque">
                 Como funciona
@@ -221,10 +234,11 @@
             </article>
 
             <article class="cartao">
-              <h3>Cadastrar produto um por um</h3>
+              <h3>O material que some até o faturamento</h3>
               <p>
-                Chegou mercadoria nova e alguém passa a tarde digitando. Aqui o cadastro
-                entra automatizado pela entrada: você confere e confirma.
+                O funcionário compra peça na loja mais perto da obra, a nota fica no
+                porta-luvas, e o serviço dura meses. Na hora de cobrar, ninguém lembra — e
+                a conta sai menor do que o gasto.
               </p>
               <button class="cartao__link" type="button" data-abre="m-cadastro">
                 Como funciona
@@ -232,10 +246,11 @@
             </article>
 
             <article class="cartao">
-              <h3>A tarde que some digitando produto</h3>
+              <h3>Não saber se a equipe esteve lá</h3>
               <p>
-                Chegou mercadoria e alguém cadastra item por item. Aqui o XML da nota
-                entra e os produtos vêm junto, já casados com o que existe.
+                O cliente liga dizendo que ninguém apareceu, e a resposta é a palavra de um
+                contra a do outro. Registro com hora e local no início e no fim do
+                atendimento encerra a discussão.
               </p>
               <button class="cartao__link" type="button" data-abre="m-caixa">
                 Como funciona
@@ -243,10 +258,11 @@
             </article>
 
             <article class="cartao">
-              <h3>Não saber quanto sobrou</h3>
+              <h3>O serviço periódico esquecido</h3>
               <p>
-                Dinheiro na gaveta, Pix na conta, cartão a receber e a conta do fornecedor
-                vencendo. Aqui isso fecha no mesmo lugar, todo dia.
+                Limpeza de caixa d'água, dedetização trimestral, manutenção contratada: a
+                data chega e ninguém lembra. Esquecer não é falha de atenção, é quebra de
+                contrato.
               </p>
               <button class="cartao__link" type="button" data-abre="m-financeiro">
                 Como funciona
@@ -283,9 +299,9 @@
                   <td>Contratou, começou — já configurado para o seu ramo</td>
                 </tr>
                 <tr>
-                  <td>Receber mercadoria</td>
-                  <td>Digitar a nota item por item, e o estoque atrasa dias</td>
-                  <td>O XML da nota entra e os produtos vêm com ela</td>
+                  <td>Provar que o serviço foi feito</td>
+                  <td>Foto solta no WhatsApp e laudo remontado de memória, dias depois</td>
+                  <td>Na pulverização, o registro nasce no atendimento, com hora e coordenada</td>
                 </tr>
                 <tr>
                   <td>Crescer a equipe</td>
@@ -315,9 +331,50 @@
 
       <section id="ramos" class="secao">
         <div class="faixa">
-          <h2>Para empresa que vende, estoca e entrega</h2>
+          <h2>Três frentes, e a razão de serem estas</h2>
           <p class="secao__texto">
-            Toque no seu ramo para ver o que muda. Sem sair desta página.
+            São ramos em que o trabalho acontece longe do escritório e termina num papel
+            que alguém vai cobrar: o relatório do MAPA, a nota do condomínio, o certificado
+            da vigilância. Quem atende esses três quase sempre atende de passagem — e é por
+            isso que a gente escolheu começar por eles.
+          </p>
+
+          <div class="cartoes">
+            <article class="cartao cartao--destaque">
+              <h3>Pulverização agrícola</h3>
+              <p>
+                <strong>Pronto e em uso de documento real.</strong> Planejamento
+                operacional, clima com registro probatório, croqui do voo, receituário e o
+                fechamento mensal no formato da Portaria MAPA 298/2021.
+              </p>
+              <a class="cartao__link" href="/pulverizacao-agricola">Ver a página do agro</a>
+            </article>
+
+            <article class="cartao">
+              <h3>Serviço em campo</h3>
+              <p>
+                Encanamento, ar-condicionado, manutenção predial, limpeza de reservatório.
+                <strong>Em construção com prestadores de Goiânia</strong>, a partir da dor
+                que eles descreveram: o material que some entre a obra e o faturamento.
+              </p>
+              <a class="cartao__link" href="/servico-em-campo">O que já existe, e o que não</a>
+            </article>
+
+            <article class="cartao">
+              <h3>Controle de pragas</h3>
+              <p>
+                Dedetização com responsável técnico, produto registrado na ANVISA e
+                certificado para o cliente. <strong>Em levantamento com uma bióloga com
+                CRBio</strong>, acompanhando a empresa desde o primeiro dia.
+              </p>
+              <a class="cartao__link" href="/controle-de-pragas">O que já existe, e o que não</a>
+            </article>
+          </div>
+
+          <h3 class="secao__subtitulo">O Decko também atende comércio</h3>
+          <p class="secao__texto">
+            A base de estoque, compras, caixa e financeiro é a mesma, e está no ar. Toque no
+            ramo para ver o que muda.
           </p>
 
           <div class="ramos">
@@ -381,6 +438,18 @@
       <section id="perguntas" class="secao">
         <div class="faixa faixa--estreita">
           <h2>Perguntas frequentes</h2>
+
+          <details>
+            <summary>O módulo do meu ramo já está pronto?</summary>
+            <p>
+              Depende de qual. A <strong>pulverização agrícola está pronta</strong> e foi
+              construída a partir do documento real de uma operação. A base de comércio —
+              estoque, compras, caixa e financeiro — também está pronta e no ar.
+              <strong>Serviço em campo e controle de pragas estão em construção</strong>, e
+              cada página diz exatamente o que já existe e o que ainda não. Se o seu ramo é
+              um desses dois, você entra ajudando a desenhar — e não comprando promessa.
+            </p>
+          </details>
 
           <details>
             <summary>Serve para o meu ramo?</summary>
@@ -460,6 +529,8 @@
                 <option value="restaurante">Restaurante / lanchonete</option>
                 <option value="comercio">Loja de balcão</option>
                 <option value="agro">Serviço em campo / agro</option>
+          <option value="servico">Serviço em campo / manutenção</option>
+          <option value="dedetizacao">Dedetização / controle de pragas</option>
                 <option value="outro">Outro</option>
               </select>
             </div>
@@ -506,12 +577,23 @@
     <dialog id="m-estoque" class="modal">
       <div class="modal__caixa">
         <button class="modal__fechar" type="button" data-fecha aria-label="Fechar">×</button>
-        <h3>Estoque que você pode conferir</h3>
+        <h3>O documento sai do atendimento</h3>
         <ul class="lista">
-          <li>Cada venda baixa na hora, e cada entrada soma conferida.</li>
-          <li>Aviso do que está acabando e do que está perto do vencimento.</li>
-          <li>Saldo por lote, para quem trabalha com validade.</li>
-          <li>Nenhum número é digitado à mão: o saldo é a soma do que aconteceu.</li>
+          <li>
+            <strong>Na pulverização, isto existe hoje.</strong> O planejamento é preenchido no
+            serviço, o clima entra com fonte, hora e coordenada, e o fechamento mensal sai no
+            formato que a Portaria MAPA 298/2021 pede.
+          </li>
+          <li>
+            O croqui é desenhado a partir do arquivo que o drone exporta.
+          </li>
+          <li>
+            O responsável técnico assina, e o aceite de quem recebeu fica no registro.
+          </li>
+          <li>
+            <strong>Para manutenção e controle de pragas, está sendo construído agora</strong> — com
+            prestadores e uma responsável técnica de verdade do lado.
+          </li>
         </ul>
         <button class="botao" type="button" data-fecha>Entendi</button>
       </div>
@@ -520,12 +602,22 @@
     <dialog id="m-cadastro" class="modal">
       <div class="modal__caixa">
         <button class="modal__fechar" type="button" data-fecha aria-label="Fechar">×</button>
-        <h3>Cadastro de produto automatizado</h3>
+        <h3>O material entra na conta da obra</h3>
         <ul class="lista">
-          <li>A mercadoria que chega traz os produtos para o seu cadastro sozinha.</li>
-          <li>O sistema reconhece o que já existe e só pergunta o que está em dúvida.</li>
-          <li>Você confere na tela e confirma: o estoque entra pronto.</li>
-          <li>Acaba a tarde digitando item por item a cada compra.</li>
+          <li>
+            Cada saída de estoque pode ser lançada contra um centro de custo: no fim, o serviço
+            mostra quanto consumiu de verdade.
+          </li>
+          <li>
+            Quem tem loja própria abastecendo a equipe usa o mesmo cadastro para as duas coisas.
+          </li>
+          <li>
+            A nota do fornecedor entra por XML, com reconhecimento por código de barras.
+          </li>
+          <li>
+            <strong>Lançar a compra da rua pelo celular, na hora, está sendo construído</strong> — é
+            a parte que decide se o dinheiro aparece ou some.
+          </li>
         </ul>
         <button class="botao" type="button" data-fecha>Entendi</button>
       </div>
@@ -534,12 +626,24 @@
     <dialog id="m-caixa" class="modal">
       <div class="modal__caixa">
         <button class="modal__fechar" type="button" data-fecha aria-label="Fechar">×</button>
-        <h3>Caixa que não trava</h3>
+        <h3>Quem esteve lá, e quando</h3>
         <ul class="lista">
-          <li>Leitor de código, teclas de função e pagamento dividido.</li>
-          <li>Sangria, devolução e fechamento conferido no fim do turno.</li>
-          <li>Abertura e fechamento por operador, com sangria e suprimento.</li>
-          <li>Cada venda no nome de quem vendeu, com liberação de supervisor quando a loja exige.</li>
+          <li>
+            <strong>Na pulverização, isto existe hoje.</strong> O registro guarda coordenada, data,
+            hora e tempo de serviço, com o executor identificado.
+          </li>
+          <li>
+            A assinatura de quem recebeu é colhida na tela, no local.
+          </li>
+          <li>
+            Cada registro fica no nome de quem fez, e a trilha de auditoria guarda quem mexeu em
+            quê.
+          </li>
+          <li>
+            <strong>Para as outras duas frentes, está sendo construído.</strong> Rastreamento
+            contínuo de veículo em tempo real não entra nesta fase, e o motivo está escrito no nosso
+            levantamento.
+          </li>
         </ul>
         <button class="botao" type="button" data-fecha>Entendi</button>
       </div>
@@ -548,11 +652,23 @@
     <dialog id="m-financeiro" class="modal">
       <div class="modal__caixa">
         <button class="modal__fechar" type="button" data-fecha aria-label="Fechar">×</button>
-        <h3>Saber quanto sobrou, todo dia</h3>
+        <h3>O serviço que se repete</h3>
         <ul class="lista">
-          <li>Contas a pagar e a receber no mesmo lugar do caixa.</li>
-          <li>O que entrou em dinheiro, Pix, débito e crédito, separado.</li>
-          <li>Fechamento que bate com a gaveta, sem planilha paralela.</li>
+          <li>
+            Contas a pagar e a receber, centro de custo por obra e despesa com comprovante já
+            existem.
+          </li>
+          <li>
+            O cadastro de cliente guarda o condomínio, a administradora e o contato de quem
+            autoriza.
+          </li>
+          <li>
+            <strong>O contrato com periodicidade — que avisa quando a data chega — está sendo
+            construído.</strong> É o primeiro item da frente de serviço.
+          </li>
+          <li>
+            Enquanto não existe, ele não é prometido: está aqui para você saber o que vem.
+          </li>
         </ul>
         <button class="botao" type="button" data-fecha>Entendi</button>
       </div>
@@ -642,24 +758,32 @@
     <footer class="rodape">
       <div class="esteira" aria-label="Segmentos atendidos pelo Decko">
         <div class="esteira__trilho">
+          <span class="esteira__item">Pulverização agrícola</span>
+          <span class="esteira__item">Serviço em campo</span>
+          <span class="esteira__item">Controle de pragas</span>
+          <span class="esteira__item">Dedetização</span>
+          <span class="esteira__item">Manutenção predial</span>
+          <span class="esteira__item">Ar-condicionado</span>
           <span class="esteira__item">Supermercado</span>
           <span class="esteira__item">Ferragista</span>
           <span class="esteira__item">Material de construção</span>
           <span class="esteira__item">Distribuidora de bebidas</span>
           <span class="esteira__item">Atacado</span>
           <span class="esteira__item">Restaurante</span>
-          <span class="esteira__item">Lanchonete</span>
           <span class="esteira__item">Loja de balcão</span>
-          <span class="esteira__item">Serviço em campo</span>
+          <span class="esteira__item" aria-hidden="true">Pulverização agrícola</span>
+          <span class="esteira__item" aria-hidden="true">Serviço em campo</span>
+          <span class="esteira__item" aria-hidden="true">Controle de pragas</span>
+          <span class="esteira__item" aria-hidden="true">Dedetização</span>
+          <span class="esteira__item" aria-hidden="true">Manutenção predial</span>
+          <span class="esteira__item" aria-hidden="true">Ar-condicionado</span>
           <span class="esteira__item" aria-hidden="true">Supermercado</span>
           <span class="esteira__item" aria-hidden="true">Ferragista</span>
           <span class="esteira__item" aria-hidden="true">Material de construção</span>
           <span class="esteira__item" aria-hidden="true">Distribuidora de bebidas</span>
           <span class="esteira__item" aria-hidden="true">Atacado</span>
           <span class="esteira__item" aria-hidden="true">Restaurante</span>
-          <span class="esteira__item" aria-hidden="true">Lanchonete</span>
           <span class="esteira__item" aria-hidden="true">Loja de balcão</span>
-          <span class="esteira__item" aria-hidden="true">Serviço em campo</span>
         </div>
       </div>
 
@@ -670,9 +794,11 @@
         </div>
         <nav aria-label="Links do rodapé">
           <a href="#ramos">Para quem é</a>
+          <a href="/pulverizacao-agricola">Pulverização agrícola</a>
+          <a href="/servico-em-campo">Serviço em campo</a>
+          <a href="/controle-de-pragas">Controle de pragas</a>
           <a href="/pdv-para-loja">Loja de balcão</a>
           <a href="/sistema-para-distribuidora">Distribuidora</a>
-          <a href="/pulverizacao-agricola">Serviço em campo</a>
           <a href="#contato">Contato</a>
           <a href="/privacidade">Privacidade</a>
           <a href="https://decko.app.br">Entrar no sistema</a>

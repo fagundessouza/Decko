@@ -291,6 +291,14 @@ a {
   color: #cbd5e1;
 }
 
+/* Separa a frente principal da lista de ramos de comercio, que desceu na home.
+   Nao e um <h2> porque nao abre assunto novo: continua dentro de "tres frentes". */
+.secao__subtitulo {
+  margin: 3rem 0 0.5rem;
+  font-size: 1.25rem;
+  color: var(--tinta-fraca);
+}
+
 .cartoes {
   display: grid;
   gap: 1rem;

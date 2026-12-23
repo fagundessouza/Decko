@@ -1,12 +1,17 @@
 # Decko
 
-> Plataforma de gestão modular (ERP e PDV) para empresa que compra, guarda e vende, no
-> Brasil. O cliente escolhe o ramo da empresa e o sistema instala e configura os módulos
-> daquele segmento, que podem ser ligados e desligados depois. Vendida por assinatura
-> mensal, pelo conjunto de módulos contratados. Dois diferenciais de arquitetura: o módulo
-> é instalável de verdade (não é tela escondida de um pacote único), e a operação continua
-> **sem internet** — a venda no balcão e o registro em campo acontecem no próprio aparelho
-> e sobem sozinhos quando a conexão volta.
+> Plataforma de gestão modular (ERP e PDV) para empresa brasileira. O cliente escolhe o
+> ramo e o sistema instala e configura os módulos daquele segmento, que podem ser ligados
+> e desligados depois. Vendida por assinatura mensal, pelo conjunto de módulos
+> contratados. O diferencial de arquitetura é que o módulo é instalável de verdade, e não
+> tela escondida de um pacote único.
+>
+> **O foco comercial são três frentes de serviço prestado fora do escritório**, porque nos
+> três o trabalho termina num documento que alguém vai cobrar: pulverização agrícola
+> (pronta e em uso de documento real), serviço em campo — encanamento, ar-condicionado,
+> manutenção predial — e controle de pragas. As duas últimas estão **em construção**, com
+> prestadores e uma responsável técnica reais acompanhando. A base de comércio — estoque,
+> compras, caixa e financeiro — está pronta e continua atendida.
 
 ## O que o Decko faz
 
@@ -38,6 +43,14 @@
   tabela de preço por cliente. O que existe é a base — embalagem em árvore, entrada de
   mercadoria, lote e validade, balcão e financeiro.
 - **Para restaurante:** não tem comanda nem envio do pedido para a cozinha.
+- **Para serviço em campo:** a ordem de serviço genérica, o contrato com periodicidade, o
+  lançamento de material em campo e o aplicativo de campo **ainda não existem**. O que
+  existe e serve hoje é cliente e local, estoque e compras, centro de custo por obra e
+  despesa com comprovante. Rastreamento contínuo de veículo em tempo real não cabe em
+  aplicativo de navegador e não está prometido.
+- **Para controle de pragas:** o módulo está em levantamento. A base de produto controlado
+  e responsável técnico existe no módulo de pulverização; diluição, bloqueio de produto
+  vencido e certificado de execução ainda não.
 - **Não tem folha de pagamento, RH, ponto nem escrituração contábil.** O Decko cuida da
   operação e entrega ao contador os dados do que aconteceu.
 - **Não tem roteirização nem gestão de frota de entrega.**
@@ -57,9 +70,13 @@ https://web.decko.app.br/#contato
 
 ## Páginas por segmento
 
-- Pulverização agrícola, relatório do MAPA e importação do voo do drone:
-  https://web.decko.app.br/pulverizacao-agricola
-- Ponto de venda para loja de balcão, com operação sem internet:
+- **Pulverização agrícola (pronto)** — relatório do MAPA, clima probatório e importação
+  do voo do drone: https://web.decko.app.br/pulverizacao-agricola
+- **Serviço em campo (em construção)** — encanamento, ar-condicionado, manutenção
+  predial, limpeza de reservatório: https://web.decko.app.br/servico-em-campo
+- **Controle de pragas (em levantamento)** — dedetização com responsável técnico e
+  produto registrado na ANVISA: https://web.decko.app.br/controle-de-pragas
+- Ponto de venda para loja de balcão, com entrada de mercadoria pela nota:
   https://web.decko.app.br/pdv-para-loja
 - Distribuidora e atacado, com embalagem em árvore e entrada de mercadoria:
   https://web.decko.app.br/sistema-para-distribuidora

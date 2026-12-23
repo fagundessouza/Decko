@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Sistema para empresa de prestação de serviço em campo | Decko</title>
+    <meta
+      name="description"
+      content="ERP para encanamento, ar-condicionado, manutenção predial e limpeza de reservatório: cliente e local, material da obra lançado contra centro de custo, estoque e compras. Ordem de serviço e aplicativo de campo em construção."
+    />
+    <link rel="canonical" href="https://web.decko.app.br/servico-em-campo" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#0F172A" />
+
+    <meta property="og:type" content="article" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content="Decko" />
+    <meta property="og:title" content="Sistema para empresa de prestação de serviço em campo" />
+    <meta
+      property="og:description"
+      content="O material que some entre a obra e o faturamento, resolvido no lugar onde ele some: em campo. Veja o que já existe e o que está sendo construído."
+    />
+    <meta property="og:url" content="https://web.decko.app.br/servico-em-campo" />
+    <meta property="og:image" content="https://web.decko.app.br/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="180x180" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/estilo.css" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebPage",
+            "@id": "https://web.decko.app.br/servico-em-campo",
+            "name": "Serviço em campo",
+            "isPartOf": {
+              "@type": "WebSite",
+              "name": "Decko",
+              "url": "https://web.decko.app.br/"
+            }
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Decko",
+                "item": "https://web.decko.app.br/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Serviço em campo",
+                "item": "https://web.decko.app.br/servico-em-campo"
+              }
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "O Decko já faz ordem de serviço para encanador ou ar-condicionado?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Ainda não, e é exatamente o que está sendo construído agora. O que já existe e serve hoje: cadastro de cliente e local, estoque e compras, centro de custo por obra, lançamento de material contra esse centro de custo, despesa com comprovante, equipe com papéis e permissões, e trilha de auditoria. A ordem de serviço genérica, o contrato com periodicidade e o aplicativo de campo estão em construção."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Como vocês resolvem o material que o funcionário compra na rua?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "É a dor que originou este módulo, e a resposta tem uma regra: o lançamento precisa acontecer em campo, no momento da compra. Se depender de digitar no escritório depois, o sistema reproduz o problema que veio resolver, porque o problema é o depois. Foto do cupom, valor e para qual serviço — três toques. Isso está em construção."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Dá para rastrear os carros da equipe em tempo real?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Não com aplicativo de navegador, e isso é limitação de plataforma e não de implementação: com a tela apagada o navegador suspende o acompanhamento em segundo plano. Prometer tempo real sem aplicativo nativo seria prometer o que não se cumpre. O que dá para fazer é registrar posição e hora nos marcos do serviço — início, lançamento de material e encerramento —, que é o que responde se a equipe esteve no cliente e por quanto tempo."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Por que vocês pedem meus documentos em vez de mostrar o sistema?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Porque é assim que o módulo da pulverização ficou igual ao talão que o operador já usava: documento real em mãos antes de modelar. Quem mostra a ordem de serviço, a planilha de material e o contrato de condomínio costuma acabar com o sistema desenhado em volta do próprio processo, em vez de ter que torcer o processo para caber no sistema."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+
+  <body>
+    <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+    <header class="topo">
+      <div class="faixa topo__faixa">
+        <a class="marca" href="/" aria-label="Decko, página inicial">
+          <picture>
+            <source media="(max-width: 559px)" srcset="/simbolo.png" />
+            <img class="marca__logo" src="/marca.png" alt="" width="139" height="29" />
+          </picture>
+        </a>
+        <nav aria-label="Seções da página">
+          <a href="/">Início</a>
+          <a href="#existe">O que existe</a>
+          <a href="#construindo">Em construção</a>
+          <a href="#perguntas">Perguntas</a>
+        </nav>
+        <a class="entrar" href="https://decko.app.br">Entrar</a>
+        <a class="botao botao--pequeno" href="#contato">Falar com consultor</a>
+      </div>
+    </header>
+
+    <main id="conteudo">
+      <nav class="trilha faixa" aria-label="Onde você está">
+        <a href="/">Decko</a> <span aria-hidden="true">›</span> Serviço em campo
+      </nav>
+
+      <section class="heroi heroi--interno">
+        <div class="faixa heroi__faixa">
+          <p class="selo">Encanamento · Ar-condicionado · Manutenção predial · Piscina</p>
+          <h1>
+            O serviço durou três meses. Na hora de cobrar, ninguém lembra
+            <span class="destaque">o que foi gasto</span>.
+          </h1>
+          <p class="heroi__texto">
+            O funcionário está no condomínio, falta uma conexão, ele compra na loja mais
+            perto e a nota fica no porta-luvas. O serviço se arrasta, e a fatura sai menor
+            do que o custo. Todo mês, em silêncio. É a dor que dois prestadores de Goiânia
+            descreveram, e é por ela que este módulo está sendo construído.
+          </p>
+          <div class="heroi__acoes">
+            <a class="botao" href="#contato">Falar com um consultor</a>
+            <a class="botao botao--vazado" href="#existe">O que já existe hoje</a>
+          </div>
+          <p class="heroi__nota">
+            Esta página diz o que está pronto e o que não está — e a segunda lista é maior
+          </p>
+        </div>
+      </section>
+
+      <section id="existe" class="secao">
+        <div class="faixa duas-colunas">
+          <div>
+            <h2>O que já existe e serve hoje</h2>
+            <ul class="lista">
+              <li>
+                <strong>Cliente e local de atendimento.</strong> Condomínio,
+                administradora e o contato de quem autoriza o serviço.
+              </li>
+              <li>
+                <strong>Estoque e compras.</strong> Material da sua própria loja, com
+                entrada pelo XML da nota do fornecedor.
+              </li>
+              <li>
+                <strong>Centro de custo por obra.</strong> Cada saída de estoque pode ser
+                lançada contra o serviço, e no fim ele mostra quanto consumiu.
+              </li>
+              <li>
+                <strong>Despesa com comprovante</strong>, equipe com papéis e permissões, e
+                trilha de auditoria de quem mexeu em quê.
+              </li>
+            </ul>
+          </div>
+          <div class="quadro quadro--verde">
+            <p class="quadro__titulo">Quem tem loja própria abastecendo a equipe</p>
+            <p>
+              É um caso que já aparece: a ferragista do dono serve de base de apoio para a
+              empresa de serviço. A saída de material para a obra não é venda — tratá-la
+              como venda infla o faturamento da loja com dinheiro que não entrou. O Decko
+              trata como consumo interno, contra o centro de custo da obra.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="construindo" class="secao secao--escura">
+        <div class="faixa duas-colunas">
+          <div>
+            <h2>O que está sendo construído, dito antes da reunião</h2>
+            <ul class="lista">
+              <li>
+                <strong>Ordem de serviço.</strong> Chamado e serviço recorrente, que são
+                duas naturezas diferentes e confundi-las é o erro clássico do setor.
+              </li>
+              <li>
+                <strong>Contrato com periodicidade.</strong> Limpeza de caixa d'água,
+                reservatório de gordura, manutenção combinada: a data chega e o serviço tem
+                que acontecer, sem ninguém pedir.
+              </li>
+              <li>
+                <strong>Lançamento de material em campo.</strong> Foto do cupom, valor e
+                para qual serviço, no momento da compra.
+              </li>
+              <li>
+                <strong>Aplicativo de campo.</strong> Ordens do dia, rota no mapa num
+                toque, início e fim, foto do antes e do depois, e assinatura de quem
+                recebeu.
+              </li>
+            </ul>
+          </div>
+          <div class="quadro">
+            <p class="quadro__titulo">O que não vamos prometer</p>
+            <p>
+              <strong>Rastreamento de veículo em tempo real</strong> não cabe num
+              aplicativo de navegador: com a tela apagada, o acompanhamento em segundo plano
+              é suspenso. É limitação de plataforma, não de esforço. O caminho honesto é
+              registrar posição e hora nos marcos do serviço, que é o que sustenta cobrança
+              e encerra discussão com cliente.
+            </p>
+            <p>
+              <strong>Emissão de NFS-e</strong> também não: o módulo fiscal não existe, e
+              nota de serviço é municipal, com código e alíquota mudando por prefeitura.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="metodo" class="secao">
+        <div class="faixa">
+          <h2>O que a gente quer de você não é uma reunião de vendas</h2>
+          <p class="secao__texto">
+            É uma foto dos seus papéis. Ordem de serviço, planilha de material, contrato de
+            condomínio, controle de equipe — o que existir. Foi assim que o módulo de
+            pulverização ficou igual ao talão que o operador já usava: documento real em
+            mãos antes de modelar.
+          </p>
+          <p class="secao__texto">
+            Quem mostra o documento costuma acabar com o sistema desenhado em volta do
+            próprio processo, em vez de ter que torcer o processo para caber no sistema. E
+            você não paga nada por isso — nem precisa contratar depois.
+          </p>
+          <div class="heroi__acoes">
+            <a class="botao" href="#contato">Quero mostrar como funciona aqui</a>
+            <a class="botao botao--vazado" href="/pulverizacao-agricola">Ver o módulo que já está pronto</a>
+          </div>
+        </div>
+      </section>
+
+      <section id="perguntas" class="secao secao--escura">
+        <div class="faixa faixa--estreita">
+          <h2>Perguntas de quem presta serviço</h2>
+          <details>
+            <summary>O Decko já faz ordem de serviço para encanador ou ar-condicionado?</summary>
+            <p>Ainda não, e é exatamente o que está sendo construído agora. O que já existe e serve hoje: cadastro de cliente e local, estoque e compras, centro de custo por obra, lançamento de material contra esse centro de custo, despesa com comprovante, equipe com papéis e permissões, e trilha de auditoria. A ordem de serviço genérica, o contrato com periodicidade e o aplicativo de campo estão em construção.</p>
+          </details>
+          <details>
+            <summary>Como vocês resolvem o material que o funcionário compra na rua?</summary>
+            <p>É a dor que originou este módulo, e a resposta tem uma regra: o lançamento precisa acontecer em campo, no momento da compra. Se depender de digitar no escritório depois, o sistema reproduz o problema que veio resolver, porque o problema é o depois. Foto do cupom, valor e para qual serviço — três toques. Isso está em construção.</p>
+          </details>
+          <details>
+            <summary>Dá para rastrear os carros da equipe em tempo real?</summary>
+            <p>Não com aplicativo de navegador, e isso é limitação de plataforma e não de implementação: com a tela apagada o navegador suspende o acompanhamento em segundo plano. Prometer tempo real sem aplicativo nativo seria prometer o que não se cumpre. O que dá para fazer é registrar posição e hora nos marcos do serviço — início, lançamento de material e encerramento —, que é o que responde se a equipe esteve no cliente e por quanto tempo.</p>
+          </details>
+          <details>
+            <summary>Por que vocês pedem meus documentos em vez de mostrar o sistema?</summary>
+            <p>Porque é assim que o módulo da pulverização ficou igual ao talão que o operador já usava: documento real em mãos antes de modelar. Quem mostra a ordem de serviço, a planilha de material e o contrato de condomínio costuma acabar com o sistema desenhado em volta do próprio processo, em vez de ter que torcer o processo para caber no sistema.</p>
+          </details>
+        </div>
+      </section>
+
+      <section id="contato" class="secao secao--escura">
+        <div class="faixa faixa--estreita">
+          <h2>Um consultor entra em contato</h2>
+          <p class="secao__texto">
+            Conte quantos caixas, quantos itens no catálogo e o que mais atrapalha hoje. O
+            consultor responde com o que o Decko resolve no seu caso e o preço do seu
+            conjunto de módulos. Se não servir para você, ele diz na primeira mensagem.
+          </p>
+
+          <form id="formulario" class="formulario" novalidate>
+            <div class="campo">
+              <label for="nome">Seu nome</label>
+              <input id="nome" name="nome" type="text" required autocomplete="name" />
+            </div>
+            <div class="campo">
+              <label for="empresa">Empresa</label>
+              <input id="empresa" name="empresa" type="text" autocomplete="organization" />
+            </div>
+            <div class="campo">
+              <label for="email">E-mail</label>
+              <input id="email" name="email" type="email" required autocomplete="email" />
+            </div>
+            <div class="campo">
+              <label for="telefone">WhatsApp</label>
+              <input
+                id="telefone"
+                name="telefone"
+                type="tel"
+                autocomplete="tel"
+                placeholder="(64) 9 9999-0000"
+              />
+            </div>
+            <div class="campo campo--largo">
+              <label for="segmento">Ramo da empresa</label>
+              <select id="segmento" name="segmento">
+                <option value="comercio">Comércio / loja de balcão</option>
+                <option value="distribuidora">Distribuidora</option>
+                <option value="restaurante">Restaurante / lanchonete</option>
+                <option value="agro">Pulverização agrícola</option>
+          <option value="servico" selected>Serviço em campo / manutenção</option>
+          <option value="dedetizacao">Dedetização / controle de pragas</option>
+                <option value="outro">Outro</option>
+              </select>
+            </div>
+            <div class="campo campo--largo">
+              <label for="mensagem">O que você precisa resolver?</label>
+              <textarea id="mensagem" name="mensagem" rows="3"></textarea>
+            </div>
+
+            <div class="armadilha" aria-hidden="true">
+              <label for="site">Não preencha este campo</label>
+              <input id="site" name="site" type="text" tabindex="-1" autocomplete="off" />
+            </div>
+
+            <label class="aceite campo--largo">
+              <input id="consentimento" name="consentimento" type="checkbox" required />
+              <span>
+                Aceito que a Decko entre em contato comigo por e-mail ou WhatsApp sobre esta
+                solicitação. Seus dados não são vendidos nem repassados.
+              </span>
+            </label>
+
+            <button class="botao campo--largo" type="submit">Pedir contato</button>
+            <p id="recado" class="recado" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer class="rodape">
+      <div class="faixa rodape__faixa">
+        <div>
+          <p class="marca__nome marca__nome--rodape">Deck<span class="marca__o">O</span></p>
+          <p class="rodape__frase">One platform. Infinite possibilities.</p>
+        </div>
+        <nav aria-label="Links do rodapé">
+          <a href="/">Início</a>
+          <a href="/pulverizacao-agricola">Pulverização agrícola</a>
+          <a href="/servico-em-campo">Serviço em campo</a>
+          <a href="/controle-de-pragas">Controle de pragas</a>
+          <a href="/#perguntas">Perguntas</a>
+          <a href="#contato">Contato</a>
+          <a href="/privacidade">Privacidade</a>
+          <a href="https://decko.app.br">Entrar no sistema</a>
+        </nav>
+        <p class="rodape__legal">
+          © <span id="ano">2026</span> Decko · CNPJ 66.711.850/0001-06 · Feito no Brasil
+        </p>
+        <p class="rodape__legal">
+          <a href="mailto:decko.app.br@gmail.com">decko.app.br@gmail.com</a>
+        </p>
+      </div>
+    </footer>
+
+    <script src="/app.js" defer></script>
+  </body>
+</html>
